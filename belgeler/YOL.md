@@ -11,4 +11,4 @@
 Teknik: tek HTML + three.js 0.160.0. Dosya büyüyünce js/ modüllerine bölünür.
 
 ## Hareket sırası (güncel öncelik)
-H1 eklem kuralları, H2 burulma kemikleri, H3 deri bağlama, H4 IK, H5 animasyon; kas sonra.
+H1 eklem kuralları, H2 burulma kemikleri, K1 kas bağlantıları, H3 deri bağlama, H4 IK, H5 animasyon.

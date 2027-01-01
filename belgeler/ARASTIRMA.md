@@ -21,3 +21,10 @@ Karar önerisi (onay bekliyor)
 1. MakeHuman bedeni, iskelet bedene oturtulur.
 2. Hazır ağırlık (doğrulanırsa); kullanıcının kendi modeli için sonra voksel.
 3. Önce LBS + burulma kemikleri, ekran görüntüsüyle ölç; yetmezse DQS.
+
+## K1 kas bağlantıları (2027-01-01)
+- Yaygın yöntem (OpenSim): kas, başlangıçtan bitişe en kısa yol; gerekirse ara noktalar ve sarma yüzeyleri.
+  https://pmc.ncbi.nlm.nih.gov/articles/PMC4404026
+- Geniş kas birden çok yolla gösterilir (büyük kalça, göğüs, deltoid). https://pmc.ncbi.nlm.nih.gov/articles/PMC2903973
+- Seçim: ara noktalı çizgi yolu; sarma yüzeyi yok. OpenSim verisi ve kodu alınmadı.
+- H3'teki MakeHuman önerisi iptal: lisanslı hazır varlık istenmiyor.
