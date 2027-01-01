@@ -219,8 +219,11 @@ addEventListener('pointermove',e=>{const p=parmak.get(e.pointerId);if(!p)return;
   B[h].quaternion.copy(sal.multiply(new T.Quaternion().setFromAxisAngle(e_,yeni)));de(h+' burulma '+Math.round(yeni/R)+'°'+(Math.abs(yeni)>=BUR*R?' · sınır':''));
   if(simetri){const o=B[h].quaternion;B[es(h)].quaternion.set(o.x,-o.y,-o.z,o.w)}return}
  const fx=e.clientX-tut.x,fy=e.clientY-tut.y;tut.x=e.clientX;tut.y=e.clientY;
- if(tut.ik){uzuv(tut.ik,fx,fy);return}
- for(const s of secim)surukle(s,s===j?c:E.find(a=>a[1]===s)?.[0],fx,fy)});
+ const ik=tut.ik;
+ // büyük parmak hareketi küçük adımlara bölünür: içinden atlayıp geçemez
+ const n=Math.max(1,Math.ceil(Math.hypot(fx,fy)/6));
+ for(let i=0;i<n;i++)carpmadan(k=>{if(ik){uzuv(ik,fx*k/n,fy*k/n);return}
+  for(const s of secim)surukle(s,s===j?c:E.find(a=>a[1]===s)?.[0],fx*k/n,fy*k/n)},ik)});
 // El/ayak hedefi parmakla taşınır; dirsek/diz büker, omuz/kalça yöneltir (eklem sınırları korunur)
 function uzuv(ik,fx,fy){const uc=ik.u,orta=K[uc].ust,kok=K[orta].ust,[ek,az,cok]=mentese(orta),isaretli=az<0?az:cok;
  sahne.updateMatrixWorld();
@@ -238,6 +241,27 @@ function uzuv(ik,fx,fy){const uc=ik.u,orta=K[uc].ust,kok=K[orta].ust,[ek,az,cok]
   B[kok].quaternion.copy(sinirla(kok,q)[0]);sahne.updateMatrixWorld()}
  if(simetri)for(const n of [kok,orta]){const o=B[n].quaternion;B[es(n)].quaternion.set(o.x,-o.y,-o.z,o.w)}
  de(uc+(dunya(uc).distanceTo(ik.hedef)>.04?' · sınır':''))}
+// Çarpışma: her parça et kalınlığında bir kapsül; iç içe geçme artacaksa hareket durur
+const KAP=[['Hips','Spine',.1,'g'],['Spine','Spine1',.09,'g'],['Spine1','Spine2',.1,'g'],['Spine2','Neck',.11,'g'],['Neck','Head',.04,'g'],['Head','HeadTop',.085,'g']];
+for(const y of ['Left','Right'])for(const [a,b,k,t] of [['Arm','ForeArm',.04,'kol'],['ForeArm','Hand',.03,'onkol'],['Hand','HandMiddle2',.025,'el'],['UpLeg','Leg',.065,'uyluk'],['Leg','Foot',.045,'baldir'],['Foot','Toe2_2',.032,'ayak']])KAP.push([y+a,y+b,k,t]);
+const CIFT=[];
+for(let i=0;i<KAP.length;i++)for(let j=i+1;j<KAP.length;j++){const a=KAP[i],b=KAP[j];
+ if(a[0]===b[0]||a[0]===b[1]||a[1]===b[0]||a[1]===b[1]||(a[3]==='g'&&b[3]==='g'))continue;
+ if(a[3]==='g'&&b[3]==='uyluk'&&/^(Hips|Spine)$/.test(a[0]))continue;
+ CIFT.push([i,j,0])}
+const L1=new T.Line3(),L2=new T.Line3(),N=new T.Vector3();
+function ara(a,b,c,d){L1.set(a,b);L2.set(c,d);let en=Infinity;
+ // iki doğru parçası arası: sırayla en yakın noktaya yaklaş
+ for(const bas_ of [a,b,L1.getCenter(new T.Vector3())]){let q=bas_.clone();for(let i=0;i<6;i++){const o=L2.closestPointToPoint(q,true,N).clone();L1.closestPointToPoint(o,true,q);en=Math.min(en,q.distanceTo(o))}}
+ return en}
+function gecme(){sahne.updateMatrixWorld();const u=KAP.map(k=>[dunya(k[0]),dunya(k[1])]);
+ return CIFT.map(([i,j])=>Math.max(0,KAP[i][2]+KAP[j][2]-ara(...u[i],...u[j])))}
+gecme().forEach((g,i)=>CIFT[i][2]=g); // dinlenme duruşundaki temas serbest
+// hareketi uygula; çarpıyorsa yarısını, çeyreğini dene, olmazsa durdur
+function carpmadan(fn,ik){const adlar=E.map(e=>e[0]),once=adlar.map(a=>B[a].quaternion.clone()),h=ik?.hedef.clone(),g0=gecme();
+ for(const k of [1,.5,.25,.1]){fn(k);if(!gecme().some((g,i)=>g>CIFT[i][2]+.006&&g>g0[i]+1e-4))return;
+  adlar.forEach((a,i)=>B[a].quaternion.copy(once[i]));if(ik)ik.hedef.copy(h)}
+ de('Çarpışma: daha fazla gidemez')}
 // Kemiğin ucu ekranda parmağın gittiği yöne gider (her bakış açısında)
 function surukle(s,uc,fx,fy){if(!uc)return;sahne.updateMatrixWorld();kam.updateMatrixWorld();
  const men=mentese(s),p=dunya(s),t=dunya(uc),kol=t.clone().sub(p),
@@ -262,10 +286,10 @@ alan.addEventListener('wheel',e=>{e.preventDefault();kamYakin(e.deltaY>0?1.1:.9,
 let kayan=null;
 for(const g of $('kol').querySelectorAll('input')){
  g.oninput=()=>{if(!kayan){yedekle();kayan={v:0}}const v=+g.value,aci=(v-kayan.v)*R;kayan.v=v;sahne.updateMatrixWorld();
-  for(const s of secim){let eksen;
+  const n=Math.max(1,Math.ceil(Math.abs(aci)/.05));for(let i=0;i<n;i++)carpmadan(k=>{for(const s of secim){let eksen;
    if(g.dataset.e==='c'){const cocuk=E.find(a=>a[1]===s);eksen=B[cocuk[0]].position.clone().normalize().applyQuaternion(B[s].getWorldQuaternion(new T.Quaternion()))}
    else eksen=g.dataset.e==='x'?V0(1,0,0):V0(0,0,1);
-   dondur(s,eksen,aci)}};
+   dondur(s,eksen,aci*k/n)}})};
  g.onchange=()=>{g.value=0;kayan=null;kaydet()}}
 $('birak').onclick=temizle;
 
