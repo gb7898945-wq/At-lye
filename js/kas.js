@@ -47,8 +47,14 @@ export function kasKur(T,sahne,B,K){
  const Y=new T.Vector3(0,1,0), kaslar=[];
  // dinlenme duruşunda (dönmesiz) bir kemiğin dünya konumu, güncel kemik boylarıyla
  const dinKonum=b=>{const v=new T.Vector3();for(;b&&b.isBone;b=b.parent)v.add(b.position);return v};
- const igGeo=new T.LatheGeometry([[0,0],[.25,.06],[.75,.25],[1,.5],[.75,.75],[.25,.94],[0,1]].map(([x,y])=>new T.Vector2(x,y)),10);
- const kirisGeo=new T.CylinderGeometry(1,1,1,6).translate(0,.5,0);
+ const ADIM=8, HALKA=8; // her parça için örnek sayısı, kesit köşe sayısı
+ // İğ biçimi: 0..1 boyunca yarıçap oranı
+ const profil=t=>Math.max(.12,Math.sin(Math.PI*t));
+ // Çarpışma kapsülleri: [kemik, baş, uç, yarıçap] (kemiğin yerel uzayında)
+ const kapsuller=[],V=(x,y,z)=>new T.Vector3(x,y,z);
+ for(const ad in K){const {ust,k}=K[ad];if(!ust||ad==='HeadTop'||/Hand.|Toe/.test(ad))continue;
+  kapsuller.push({b:B[ust],a:V(0,0,0),uc:B[ad],r:Math.max(.02,K[ust].k*1.25)})}
+ kapsuller.push({b:B.Spine2,a:V(0,-.09,.025),u:V(0,.06,.025),r:.088},{b:B.Head,a:V(0,.09,0),u:V(0,.1,0),r:.085},{b:B.Hips,a:V(-.06,0,-.01),u:V(.06,0,-.01),r:.06});
  const grup=new T.Group();sahne.add(grup);
  for(const k of KASLAR)for(const [y,s] of [['Left',1],['Right',-1]]){
   const noktalar=k.yol.map(([ad,x,h,z])=>{
@@ -60,38 +66,68 @@ export function kasKur(T,sahne,B,K){
    if(c){eks=K[c].p.clone().sub(K[ana].p);t=o.dot(eks)/eks.lengthSq()}
    return{b:B[ana],o,c,eks,t,yer:new T.Vector3(),din:new T.Vector3()}});
   const mat=new T.MeshStandardMaterial({color:0x9c4a42,roughness:.8,transparent:true,opacity:.85});
-  const parca=noktalar.slice(1).map(()=>{const m=new T.Mesh(igGeo,mat);grup.add(m);return m});
-  kaslar.push({...k,yan:y==='Left'?'Sol':'Sağ',noktalar,parca,mat,oran:1});
+  const n=(noktalar.length-1)*ADIM+1,geo=new T.BufferGeometry(),dizin=[];
+  geo.setAttribute('position',new T.BufferAttribute(new Float32Array(n*HALKA*3),3));
+  for(let i=0;i<n-1;i++)for(let j=0;j<HALKA;j++){const a=i*HALKA+j,b=i*HALKA+(j+1)%HALKA;dizin.push(a,b,a+HALKA,b,b+HALKA,a+HALKA)}
+  geo.setIndex(dizin);const ag=new T.Mesh(geo,mat);ag.frustumCulled=false;grup.add(ag);
+  kaslar.push({...k,yan:y==='Left'?'Sol':'Sağ',noktalar,ag,mat,oran:1,ornek:Array.from({length:n},()=>({p:V(0,0,0),din:V(0,0,0),sinir:[]}))});
  }
  // arayüz
  const kutu=document.createElement('div');kutu.style.cssText='padding:0 12px 16px';
- kutu.innerHTML='<div class="sira" style="padding:0 0 8px"><button class="secili">Kas: açık</button><select style="background:#48484b;color:#eae6da;font:inherit;border-radius:6px"><option value="">Tüm kaslar</option></select></div><div style="line-height:1.5"></div>';
+ kutu.innerHTML='<div class="sira" style="padding:0 0 8px"><button class="secili">Kas: açık</button><select style="min-width:0;background:#48484b;color:#eae6da;font:inherit;border-radius:6px"><option value="">Tüm kaslar</option></select></div><div style="line-height:1.5"></div>';
  document.body.append(kutu);
  const dugme=kutu.querySelector('button'),sec=kutu.querySelector('select'),yazi=kutu.lastElementChild;
  KASLAR.forEach((k,i)=>sec.add(new Option(k.grup+': '+k.ad,i)));
  dugme.onclick=()=>{grup.visible=!grup.visible;dugme.textContent='Kas: '+(grup.visible?'açık':'kapalı');dugme.classList.toggle('secili',grup.visible)};
- const notr=new T.Color(0x9c4a42),kisa=new T.Color(0xff8a1e),uzun=new T.Color(0x3d7fe0),d=new T.Vector3();
- let son=0;
+ const notr=new T.Color(0x9c4a42),kisa=new T.Color(0xf2d13d),uzun=new T.Color(0x3d7fe0),d=new T.Vector3();
+ let son=0,iz=NaN;
+ const ab=V(0,0,0),ap=V(0,0,0),yakin=V(0,0,0),teget=V(0,0,0),n1=V(0,0,0),n2=V(0,0,0);
+ function uzaklik(p,a,b){ab.subVectors(b,a);const t=T.MathUtils.clamp(ap.subVectors(p,a).dot(ab)/(ab.lengthSq()||1),0,1);yakin.copy(a).addScaledVector(ab,t);return p.distanceTo(yakin)}
+ // dinlenme duruşunda her örneğin kapsüllere uzaklığı: kas bundan daha fazla yaklaştırılmaz
+ function sinirHesapla(){for(const c of kapsuller){const o=dinKonum(c.b);c.da=o.clone().add(c.a);c.du=o.clone().add(c.uc?c.uc.position:c.u);c.wa=c.wa||V(0,0,0);c.wu=c.wu||V(0,0,0)}
+  for(const k of kaslar){k.ornek.forEach((o,i)=>{const s=Math.min(k.noktalar.length-2,Math.floor(i/ADIM)),t=i/ADIM-s;
+    o.din.lerpVectors(k.noktalar[s].din,k.noktalar[s+1].din,t);
+    o.sinir=kapsuller.map(c=>Math.min(uzaklik(o.din,c.da,c.du),c.r+k.r*.45))})}}
+ function it(o){for(let i=0;i<kapsuller.length;i++){const c=kapsuller[i],m=o.sinir[i],u=uzaklik(o.p,c.wa,c.wu);
+   if(u<m&&u>1e-5)o.p.sub(yakin).multiplyScalar(m/u).add(yakin)}}
+ function ciz(k,karinI,sisme){const o=k.ornek,n=o.length;
+  o.forEach((q,i)=>{const s=Math.min(k.noktalar.length-2,Math.floor(i/ADIM));q.p.lerpVectors(k.noktalar[s].yer,k.noktalar[s+1].yer,i/ADIM-s)});
+  for(let i=1;i<n-1;i++)it(o[i]);
+  for(let i=1;i<n-1;i++){o[i].p.lerp(ab.addVectors(o[i-1].p,o[i+1].p).multiplyScalar(.5),.5);it(o[i])}
+  const dizi=k.ag.geometry.attributes.position.array;n1.set(1,0,0);let w=0;
+  for(let i=0;i<n;i++){teget.subVectors(o[Math.min(n-1,i+1)].p,o[Math.max(0,i-1)].p).normalize();
+   n1.addScaledVector(teget,-n1.dot(teget));if(n1.lengthSq()<1e-6)n1.set(0,0,1).addScaledVector(teget,-teget.z);n1.normalize();n2.crossVectors(teget,n1);
+   const t=i/ADIM-karinI,r=i===0||i===n-1?0:t>=0&&t<=1?Math.max(k.r*.28,k.r*sisme*profil(t)):k.r*.28;
+   for(let j=0;j<HALKA;j++){const a=j/HALKA*Math.PI*2,x=Math.cos(a)*r,y=Math.sin(a)*r,p=o[i].p;
+    dizi[w++]=p.x+n1.x*x+n2.x*y;dizi[w++]=p.y+n1.y*x+n2.y*y;dizi[w++]=p.z+n1.z*x+n2.z*y}}
+  k.ag.geometry.attributes.position.needsUpdate=true;k.ag.geometry.computeVertexNormals()}
+ let boyIz=NaN;
  function guncelle(){
-  sahne.updateMatrixWorld();const secili=sec.value===''?null:KASLAR[sec.value].ad;
+  const secili=sec.value===''?null:KASLAR[sec.value].ad;
+  // duruş değişmediyse hiçbir şey yeniden hesaplanmaz (telefon için)
+  let yeniIz=sec.selectedIndex*7.31,yeniBoy=0,i=1;
+  for(const ad in B){const b=B[ad],q=b.quaternion,p=b.position;i++;yeniIz+=(q.x*1.1+q.y*2.3+q.z*3.7+q.w*5.9+p.x*11+p.y*13+p.z*17)*i;yeniBoy+=p.length()*i}
+  const degisti=yeniIz!==iz;iz=yeniIz;
+  if(degisti){sahne.updateMatrixWorld();
   for(const k of kaslar){let boy=0,din=0,uzunI=0,enUzun=0;
    k.noktalar.forEach((n,i)=>{d.copy(n.o);if(n.c)d.addScaledVector(B[n.c].position.clone().sub(n.eks),n.t);
     n.din.copy(dinKonum(n.b)).add(d);n.yer.copy(d).applyMatrix4(n.b.matrixWorld);
     if(i){const p=k.noktalar[i-1],u=n.yer.distanceTo(p.yer);boy+=u;din+=n.din.distanceTo(p.din);if(u>enUzun){enUzun=u;uzunI=i-1}}});
-   k.oran=boy/din;
+   k.oran=boy/din;k.uzunI=uzunI}
+  // kemik boyu değiştiyse dinlenme sınırları yenilenir (yuvarlama farkı sayılmaz)
+  if(!(Math.abs(yeniBoy-boyIz)<1e-6)){boyIz=yeniBoy;sinirHesapla()}
+  for(const c of kapsuller){c.wa.copy(c.a).applyMatrix4(c.b.matrixWorld);c.wu.copy(c.uc?c.uc.position:c.u).applyMatrix4(c.b.matrixWorld)}
+  for(const k of kaslar){
    const sisme=Math.min(1.35,Math.max(.75,1/Math.sqrt(k.oran))); // hacim korunur: kısalan kalınlaşır
    k.mat.color.copy(notr).lerp(k.oran<1?kisa:uzun,Math.min(1,Math.abs(k.oran-1)*6));
    k.mat.opacity=!secili||secili===k.ad?.85:.08;
-   k.parca.forEach((m,i)=>{const a=k.noktalar[i].yer,b=k.noktalar[i+1].yer;d.subVectors(b,a);const u=d.length();
-    const karin=i===uzunI,r=karin?k.r*sisme:k.r*.28;
-    m.geometry=karin?igGeo:kirisGeo;m.position.copy(a);m.quaternion.setFromUnitVectors(Y,d.divideScalar(u||1));m.scale.set(r,u,r)});
-  }
+   ciz(k,k.uzunI,sisme)}}
   if(performance.now()-son<250)return;son=performance.now();
   const yuzde=k=>k.yan+' '+k.ad+' %'+Math.round(Math.abs(k.oran-1)*100);
   if(secili){const k=KASLAR[sec.value];
    yazi.textContent=k.is+'. Bağlantı: '+[...new Set(k.yol.map(n=>n[0]))].join(' → ')+'. '+kaslar.filter(x=>x.ad===secili).map(x=>x.yan+' boy %'+Math.round(x.oran*100)).join(', ');return}
   const s=[...kaslar].sort((a,b)=>a.oran-b.oran),k=s.filter(x=>x.oran<.97).slice(0,4),u=s.reverse().filter(x=>x.oran>1.03).slice(0,4);
-  yazi.textContent=k.length||u.length?'Kısalan (turuncu): '+(k.map(yuzde).join(', ')||'yok')+'. Uzayan (mavi): '+(u.map(yuzde).join(', ')||'yok'):'Bir eklemi oynat: kısalan ve uzayan kaslar burada yazar.';
+  yazi.textContent=k.length||u.length?'Kısalan (sarı): '+(k.map(yuzde).join(', ')||'yok')+'. Uzayan (mavi): '+(u.map(yuzde).join(', ')||'yok'):'Bir eklemi oynat: kısalan ve uzayan kaslar burada yazar.';
  }
  return{guncelle,kaslar};
 }
