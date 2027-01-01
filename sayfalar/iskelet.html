@@ -5,7 +5,7 @@
 <style>
 body{margin:0;background:#3a3a3c;color:#eae6da;font:15px system-ui,sans-serif}
 header{display:flex;justify-content:space-between;padding:8px 12px}h1{font:700 22px Georgia,serif;margin:0}
-a{color:#eae6da}#sahne{height:62vh;touch-action:none}
+a{color:#eae6da}#sahne{height:52vh;touch-action:none}
 .sira{display:flex;gap:8px;padding:0 12px 8px}.sira>*{flex:1}
 button{background:#48484b;color:#eae6da;border:1px solid #c8c8cc;border-radius:6px;padding:10px;font:inherit}
 button.secili{background:#c8c8cc;color:#3a3a3c}
@@ -20,6 +20,7 @@ button.secili{background:#c8c8cc;color:#3a3a3c}
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
+import {kasKur} from '../js/kas.js';
 const $=id=>document.getElementById(id), de=t=>$('durum').textContent=t;
 // ad, üst eklem, dinlenme konumu (metre), en fazla dönme (derece), kalınlık
 const E=[['Hips',null,[0,.98,0],180,.026],['Spine','Hips',[0,1.08,-.02],30,.024],['Spine1','Spine',[0,1.2,-.035],30,.022],['Spine2','Spine1',[0,1.32,-.035],30,.021],['Neck','Spine2',[0,1.47,-.02],35,.015],['Neck1','Neck',[0,1.525,-.01],30,.014],['Head','Neck1',[0,1.58,0],45,.013],['HeadTop','Head',[0,1.74,0],0,0]];
@@ -169,5 +170,6 @@ $('glb').onclick=()=>new GLTFExporter().parse(B.Hips,s=>{const a=document.create
 const boyut=()=>{const w=alan.clientWidth,h=alan.clientHeight;r.setSize(w,h);kam.aspect=w/h;kam.updateProjectionMatrix()};
 addEventListener('resize',boyut);boyut();
 ciz();try{const s=localStorage.getItem('bilge-iskelet3');if(s)yukle(s)}catch(e){}
-de('Hazır');r.setAnimationLoop(()=>{burul();r.render(sahne,kam)});
+const kas=kasKur(T,sahne,B,K);
+de('Hazır');r.setAnimationLoop(()=>{burul();kas.guncelle();r.render(sahne,kam)});
 </script></body></html>
