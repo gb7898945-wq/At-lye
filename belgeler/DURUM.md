@@ -29,8 +29,8 @@ Telefonda çalışan 3B modelleme ve iskelet uygulaması. Tek HTML + three.js 0.
 
 ## Son yapılanlar (hepsi iskelet.html)
 - [x] Parmak sürükleme yönü, doğrudan tutup sürükleme, kamera, el/ayaktan IK, parmak çarpışması, alt çekmece (2027-01-01 "çalıştı").
-- [~] Sabitleme: el/ayak (ya da ön kol/baldır) seçilince sol üstte "📌 Sabitle"; mavi nokta sabit yeri gösterir. Sabit uzuv sürüklenirse nokta onunla taşınır.
-- [~] Kalçadan (leğen) sürükleyince beden taşınır; ayaklar ve sabit eller yerinde kalır. Yetişemezse hareket durur.
+- [~] Sabitleme: her kemik, istenen sayıda. Dokun (ya da basılı tutup çoklu seç) > sol üstte "📌 Sabitle". Sabit kemik mavi. "Hepsini bırak" hepsini kaldırır. Sabit kemiği kendin sürüklersen yeni yeri sabitlenir.
+- [~] Kalçadan (leğen) sürükleyince beden taşınır; sabit kemikler yerinde kalır, sabiti olmayan bacağın ayağı yerde tutulur. Yetişemezse hareket durur.
 
 ## Sıradaki iş
 1. Sabitleme ve kalçadan taşımanın telefon sonucunu al.
