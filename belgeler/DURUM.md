@@ -26,6 +26,7 @@ Ana hedef görünüş değil, hareket gerçekçiliği.
 - index.html: modelleme (son sohbetlerde test edilmedi)
 - sayfalar/iskelet.html: iskelet ve tüm poz araçları
 - js/kas.js: kas bağlantıları (başlangıç, ara nokta, bitiş)
+- js/omurga.js: 24 omur, 12 çift kaburga, göğüs kemiği; kemik dönmesini eğri boyunca paylaşır (kaburga ucu göğüs kemiğini izler)
 - belgeler/: DURUM.md, YOL.md, ARASTIRMA.md
 
 ## iskelet.html kod haritası (aramak için)
@@ -53,7 +54,7 @@ Ana hedef görünüş değil, hareket gerçekçiliği.
 
 ## Sıradaki iş
 Kullanıcı kararı: deriden (H3) önce iskelet görünümü ve sistemi. Ayrıntı: ARASTIRMA.md "İskelet".
-1. İ1 Omurga ve göğüs: 24 omur, 12 çift kaburga (ONAY BEKLİYOR)
+1. [~] İ1 Omurga ve göğüs: 24 omur, 12 çift kaburga. Sahte telefonda denendi, TELEFON SONUCU BEKLENİYOR.
 2. İ2 Omuz kuşağı: ayrı kürek kemiği, kol kalkınca köprücük ve kürek kendiliğinden oynar
 3. İ3 Kemik biçimleri: leğen, kafatası, uzun kemik uçları, diz kapağı
 4. İ4 Görünüm ve hız: kemik rengi, ışık, geometri birleştirme
@@ -63,6 +64,8 @@ Kullanıcı kararı: deriden (H3) önce iskelet görünümü ve sistemi. Ayrınt
 - Fikir (konuşulmadı): yay, kadeh, at gibi Göktürk nesneleri.
 
 ## Bilinen eksikler
+- Kaslar ana kemiklere bağlı: büyük bükümde ara omur ve kaburgalardan biraz ayrılabilir.
+- 8-10. kaburgaların ön ucunda kıkırdak kemeri yok (İ3).
 - Kas-kas teması ve ezilme yok; kas-kemik ve çarpışma kaba kapsül hesabı (erken/geç durabilir, kaymaz).
 - Kemik boyu ve Burulma modlarında çarpışma denetimi yok.
 - Zemin çarpışması yok. Leğen sürüklenince dönmez (çekmece veya halka ile döner).
