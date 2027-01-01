@@ -5,11 +5,11 @@
 <style>
 body{margin:0;background:#3a3a3c;color:#eae6da;font:15px system-ui,sans-serif}
 header{display:flex;justify-content:space-between;padding:8px 12px}h1{font:700 22px Georgia,serif;margin:0}
-a{color:#eae6da}#sahne{height:52vh;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+a{color:#eae6da}#sahne{height:52vh;height:max(240px,calc(100dvh - 285px));touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .sira{display:flex;gap:8px;padding:0 12px 8px}.sira>*{flex:1}
 button{background:#48484b;color:#eae6da;border:1px solid #c8c8cc;border-radius:6px;padding:10px;font:inherit}
 button.secili{background:#c8c8cc;color:#3a3a3c}
-#kol{padding:0 12px 8px;display:grid;gap:6px}#kol[hidden]{display:none}#kol label{display:flex;gap:8px;align-items:center}#kol span{width:92px}#kol input{flex:1;height:34px;accent-color:#ff8a1e}
+#kol{position:fixed;left:0;right:0;top:44px;background:#3a3a3cd9;padding:4px 12px 8px;display:grid;gap:6px}#kol[hidden]{display:none}#kol label{display:flex;gap:8px;align-items:center}#kol span{width:92px}#kol input{flex:1;height:28px;accent-color:#ff8a1e}
 #secAd{color:#ff8a1e}
 </style></head><body>
 <header><h1>İskelet</h1><a href="../index.html">Modelleme</a><span id="durum">Yükleniyor…</span></header>
@@ -58,9 +58,9 @@ const sahne=new T.Scene(),kam=new T.PerspectiveCamera(40,1,.01,60),r=new T.WebGL
 kam.position.set(0,1.1,3.4);r.setPixelRatio(Math.min(devicePixelRatio,1.5));$('sahne').append(r.domElement);
 // Serbest kamera: her yönden döner (üst, alt dahil), iki parmakla yaklaşır ve kaydırır
 const hedefN=new T.Vector3(0,.9,0);
-function kamDon(dx,dy){const o=kam.position.clone().sub(hedefN),ust=V0(0,1,0).applyQuaternion(kam.quaternion),sag=V0(1,0,0).applyQuaternion(kam.quaternion),
- q=new T.Quaternion().setFromAxisAngle(V0(0,ust.y<0?-1:1,0),-dx*.008).multiply(new T.Quaternion().setFromAxisAngle(sag,-dy*.008));
- kam.position.copy(o.applyQuaternion(q)).add(hedefN);kam.quaternion.premultiply(q).normalize()}
+function kamDon(dx,dy){const o=new T.Spherical().setFromVector3(kam.position.clone().sub(hedefN));
+ o.theta-=dx*.008;o.phi=T.MathUtils.clamp(o.phi-dy*.008,.03,Math.PI-.03);
+ kam.position.setFromSpherical(o).add(hedefN);kam.lookAt(hedefN)}
 function kamYakin(oran,dx,dy){const o=kam.position.clone().sub(hedefN),u=o.length(),yeni=T.MathUtils.clamp(u*oran,.12,8),
  birim=2*yeni*Math.tan(kam.fov*Math.PI/360)/r.domElement.clientHeight;
  hedefN.addScaledVector(V0(1,0,0).applyQuaternion(kam.quaternion),-dx*birim).addScaledVector(V0(0,1,0).applyQuaternion(kam.quaternion),dy*birim);
@@ -187,44 +187,49 @@ function dondur(j,eksen,aci){const b=B[j],ust=b.parent.getWorldQuaternion(new T.
  if(simetri&&es(j)&&!secim.has(es(j))){const o=b.quaternion;B[es(j)].quaternion.set(o.x,-o.y,-o.z,o.w)}}
 const yedekle=()=>{gecmis.push(al());if(gecmis.length>30)gecmis.shift()};
 
-const parmak=new Map();let bas=null;
+const parmak=new Map();let bas=null,cift=false;
 const ikili=()=>{const [a,b]=[...parmak.values()];return{u:Math.hypot(a.x-b.x,a.y-b.y)||1,x:(a.x+b.x)/2,y:(a.y+b.y)/2}};
 const vazgec=()=>{if(bas){clearTimeout(bas.sure);bas=null}};
 alan.addEventListener('pointerdown',e=>{parmak.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(parmak.size>1){ // ikinci parmak: kemik hareketini geri al, kameraya geç
+ if(parmak.size>1){cift=true; // ikinci parmak: kemik hareketini geri al, kameraya geç
   if(tut){yukle(tut.once);gecmis.pop();tut=null}vazgec();return}
  const h=mod==='don'?null:bul(e.clientX,e.clientY),s=mod==='don'?null:secimde(e.clientX,e.clientY);
- bas={id:e.pointerId,x:e.clientX,y:e.clientY,h,s,durum:'bekle'};
+ bas={id:e.pointerId,x:e.clientX,y:e.clientY,h,s:s||(coklu?null:h),durum:'bekle'};
  if(h)bas.sure=setTimeout(()=>{if(!bas||bas.durum!=='bekle')return;bas.durum='tamam';
   if(!coklu){coklu=true;secim.clear();secim.add(h.j);de('Çoklu seçim açık');secimGoster()}else sec(h.j);
   navigator.vibrate?.(30)},450)});
 function tutBasla(e){const {j,c}=bas.s,m=ekran(dunya(j));let hedef=null;
  if(mod==='burul'){const g=j.match(/^(Left|Right)(ForeArm|Hand|Arm)/);if(!g){de('Burulma için kol veya el seç');return}hedef=g[1]+(g[2]==='Arm'?'Arm':'Hand')}
  const once=al();yedekle();
- tut={id:e.pointerId,j,c,m,hedef,once,aci:Math.atan2(bas.y-m[1],bas.x-m[0]),x:bas.x,y:bas.y,yakin:Math.hypot(bas.x-m[0],bas.y-m[1])<45}}
+ tut={id:e.pointerId,j,c,hedef,once,x:bas.x,y:bas.y}}
 addEventListener('pointermove',e=>{const p=parmak.get(e.pointerId);if(!p)return;
  if(parmak.size>1){const a=ikili();p.x=e.clientX;p.y=e.clientY;const b=ikili();if(parmak.size===2)kamYakin(a.u/b.u,b.x-a.x,b.y-a.y);return}
  const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
  if(bas&&bas.durum==='bekle'){if(Math.hypot(e.clientX-bas.x,e.clientY-bas.y)<9)return;clearTimeout(bas.sure);
-  if(bas.s){bas.durum='kemik';tutBasla(e)}else bas.durum='kamera'}
+  if(bas.s){bas.durum='kemik';if(!secim.has(bas.s.j))sec(bas.s.j);tutBasla(e)}else bas.durum='kamera'}
  if(bas&&bas.durum==='tamam')return;
- if(!tut){if(!bas||bas.durum==='kamera')kamDon(dx,dy);return}
- const {j,c,m}=tut;
+ if(!tut){if(!cift&&(!bas||bas.durum==='kamera'))kamDon(dx,dy);return}
+ const {j,c}=tut;
  if(mod==='boy'){const v=B[c].position,ilk=dinlenme[c].length(),u=T.MathUtils.clamp(v.length()+(tut.y-e.clientY)*.002*ilk,ilk*.5,ilk*1.6);
   tut.y=e.clientY;v.setLength(u);if(simetri&&es(c))B[es(c)].position.setLength(u);ciz();de(c+' '+(u*100).toFixed(1)+' cm');return}
  if(mod==='burul'){const h=tut.hedef,e_=eksenOf(h),[sal,a]=ayir(B[h].quaternion,e_),yeni=T.MathUtils.clamp(a+(tut.y-e.clientY)*.012,-BUR*R,BUR*R);tut.y=e.clientY;
   B[h].quaternion.copy(sal.multiply(new T.Quaternion().setFromAxisAngle(e_,yeni)));de(h+' burulma '+Math.round(yeni/R)+'°'+(Math.abs(yeni)>=BUR*R?' · sınır':''));
   if(simetri){const o=B[h].quaternion;B[es(h)].quaternion.set(o.x,-o.y,-o.z,o.w)}return}
- const a=Math.atan2(e.clientY-m[1],e.clientX-m[0]);let fark=Math.atan2(Math.sin(a-tut.aci),Math.cos(a-tut.aci));tut.aci=a;
- const yx=e.clientX-tut.x,yy=tut.y-e.clientY;tut.x=e.clientX;tut.y=e.clientY;
- // ekleme çok yakından tutulduysa açı sıçramasın: düz sürükleme kullan
- if(tut.yakin)fark=(yx-yy)*.01;
- const bakis=kam.getWorldDirection(new T.Vector3());
- for(const s of secim){const men=mentese(s);let eksen=bakis,ac=fark;
-  if(men){const ax=men[0].clone().applyQuaternion(B[s].parent.getWorldQuaternion(new T.Quaternion()));
-   if(Math.abs(ax.dot(bakis))<=.5){eksen=ax;ac=yy*.012*(men[1]+men[2]<0?-1:1)}}
-  dondur(s,eksen,ac)}});
+ const fx=e.clientX-tut.x,fy=e.clientY-tut.y;tut.x=e.clientX;tut.y=e.clientY;
+ for(const s of secim)surukle(s,s===j?c:E.find(a=>a[1]===s)?.[0],fx,fy)});
+// Kemiğin ucu ekranda parmağın gittiği yöne gider (her bakış açısında)
+function surukle(s,uc,fx,fy){if(!uc)return;sahne.updateMatrixWorld();kam.updateMatrixWorld();
+ const men=mentese(s),p=dunya(s),t=dunya(uc),kol=t.clone().sub(p),
+  boyPx=kol.length()*r.domElement.clientHeight/(2*p.distanceTo(kam.position)*Math.tan(kam.fov*Math.PI/360));
+ const hiz=ek=>{const a=ekran(t.clone()),b=ekran(kol.clone().applyAxisAngle(ek,.05).add(p));return[(b[0]-a[0])/.05,(b[1]-a[1])/.05]};
+ let eksen=men?men[0].clone().applyQuaternion(B[s].parent.getWorldQuaternion(new T.Quaternion())):kam.getWorldDirection(new T.Vector3()),v=hiz(eksen),aci;
+ if(Math.hypot(...v)>boyPx*.35)aci=(fx*v[0]+fy*v[1])/(v[0]*v[0]+v[1]*v[1]);
+ else{ // hareket ekrana doğru (içeri/dışarı): yukarı-aşağı sürükle
+  if(men)aci=-fy*.012*(men[1]+men[2]<0?-1:1);
+  else{eksen=V0(1,0,0).applyQuaternion(kam.quaternion);aci=fy*.012}}
+ dondur(s,eksen,T.MathUtils.clamp(aci,-.25,.25))}
 const bitir=e=>{if(!parmak.delete(e.pointerId))return;
+ if(!parmak.size)cift=false;
  if(bas&&bas.id===e.pointerId){clearTimeout(bas.sure);
   if(bas.durum==='bekle'&&e.type==='pointerup'&&mod!=='don'){if(bas.h)sec(bas.h.j);else temizle()}bas=null}
  if(tut&&tut.id===e.pointerId){tut=null;kaydet()}};
