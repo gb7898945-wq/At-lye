@@ -34,6 +34,10 @@ Telefonda çalışan 3B modelleme ve iskelet uygulaması. Tek HTML + three.js 0.
 - [~] Döndürme halkaları: tek kemik seçiliyken eklemde halka çıkar (kırmızı, mavi: eğme; yeşil: kendi ekseninde). Dirsek, diz, parmakta tek halka. "◎ Halkalar" gizler. Halkaya dokun = seç (sarı, kalın); seçiliyken boşluktan sürükleyerek de döner, halkaya/boşa tekrar dokun = bırak.
 - [~] Omuz sınırı: öne ve yana ~180°, geriye ~57°, karşıya ~54°, kendi ekseninde yaklaşık -105°/+115° (360° dönme kapatıldı).
 
+- [~] Eklem sınırları (derece): dirsek 150; ön kol dönme 80/80; bilek bükme 80, geri 70, yana 20/30; diz 135; diz bükülüyken kaval dönmesi içe 30, dışa 40; kalça öne 120, geri 30, açma 45, kapama 30, dönme 45; ayak bileği 20/50, içe 35, dışa 15; bel+sırt öne 90, geri/yana/dönme 30; boyun öne-arkaya/yana 45, dönme 75; parmak kökü 90 (geri 30), orta 100, uç 90; başparmak 55/50/80; ayak parmağı kökü 70/45, uç 50.
+  Kaynak: https://goniometer.io/range-of-motion (AAOS), https://www.physio-pedia.com/Range_of_Motion_Normative_Values . Kaval dönmesi, ayak parmağı ucu, başparmak kökü ve kürek köprücük sınırı bu tablolarda yok (yaklaşık değer).
+- [~] Ön kol ve dizde ikinci (yeşil) halka: kendi ekseninde dönme. Döner kemiği (radius) dirsek kemiğinin üstünden döner.
+
 ## Sıradaki iş
 1. Halka seçme ve omuz sınırının telefon sonucunu al (eski pozda kol takılırsa Sıfırla).
 2. Poz kaydetme ve hazır pozlar (Göktürk dönemi: atlı okçu, diz çökerek yay germe gibi; önce araştır).
