@@ -201,7 +201,10 @@ alan.addEventListener('pointerdown',e=>{parmak.set(e.pointerId,{x:e.clientX,y:e.
 function tutBasla(e){const {j,c}=bas.s,m=ekran(dunya(j));let hedef=null;
  if(mod==='burul'){const g=j.match(/^(Left|Right)(ForeArm|Hand|Arm)/);if(!g){de('Burulma için kol veya el seç');return}hedef=g[1]+(g[2]==='Arm'?'Arm':'Hand')}
  const once=al();yedekle();
- tut={id:e.pointerId,j,c,hedef,once,x:bas.x,y:bas.y}}
+ let ik=null;if(mod==='poz'&&!coklu){let u=/^(Left|Right)(Hand|Foot)$/.test(j)?j:null;
+  if(!u)for(const a of ['LeftHand','RightHand','LeftFoot','RightFoot']){const q=ekran(dunya(a));if(Math.hypot(bas.x-q[0],bas.y-q[1])<24)u=a}
+  if(u){sec(u);ik={u,hedef:dunya(u),duzlem:kam.getWorldDirection(new T.Vector3()),px:2*dunya(u).distanceTo(kam.position)*Math.tan(kam.fov*Math.PI/360)/r.domElement.clientHeight}}}
+ tut={id:e.pointerId,ik,j,c,hedef,once,x:bas.x,y:bas.y}}
 addEventListener('pointermove',e=>{const p=parmak.get(e.pointerId);if(!p)return;
  if(parmak.size>1){const a=ikili();p.x=e.clientX;p.y=e.clientY;const b=ikili();if(parmak.size===2)kamYakin(a.u/b.u,b.x-a.x,b.y-a.y);return}
  const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
@@ -216,7 +219,25 @@ addEventListener('pointermove',e=>{const p=parmak.get(e.pointerId);if(!p)return;
   B[h].quaternion.copy(sal.multiply(new T.Quaternion().setFromAxisAngle(e_,yeni)));de(h+' burulma '+Math.round(yeni/R)+'°'+(Math.abs(yeni)>=BUR*R?' · sınır':''));
   if(simetri){const o=B[h].quaternion;B[es(h)].quaternion.set(o.x,-o.y,-o.z,o.w)}return}
  const fx=e.clientX-tut.x,fy=e.clientY-tut.y;tut.x=e.clientX;tut.y=e.clientY;
+ if(tut.ik){uzuv(tut.ik,fx,fy);return}
  for(const s of secim)surukle(s,s===j?c:E.find(a=>a[1]===s)?.[0],fx,fy)});
+// El/ayak hedefi parmakla taşınır; dirsek/diz büker, omuz/kalça yöneltir (eklem sınırları korunur)
+function uzuv(ik,fx,fy){const uc=ik.u,orta=K[uc].ust,kok=K[orta].ust,[ek,az,cok]=mentese(orta),isaretli=az<0?az:cok;
+ sahne.updateMatrixWorld();
+ ik.hedef.addScaledVector(V0(1,0,0).applyQuaternion(kam.quaternion),fx*ik.px).addScaledVector(V0(0,1,0).applyQuaternion(kam.quaternion),-fy*ik.px);
+ const a=dunya(kok),boy=B[orta].position.length()+B[uc].position.length();
+ if(ik.hedef.distanceTo(a)>boy)ik.hedef.sub(a).setLength(boy).add(a); // hedef parmaktan kopmasın
+ const ister=ik.hedef.distanceTo(a);
+ for(let tur=0;tur<3;tur++){let alt=0,ust=1;
+  for(let i=0;i<14;i++){const m=(alt+ust)/2;B[orta].quaternion.setFromAxisAngle(ek,isaretli*R*m);
+   const d=B[uc].position.clone().applyQuaternion(B[orta].quaternion).add(B[orta].position).length();if(d>ister)alt=m;else ust=m}
+  sahne.updateMatrixWorld();
+  const don=new T.Quaternion().setFromUnitVectors(dunya(uc).sub(a).normalize(),ik.hedef.clone().sub(a).normalize()),
+   p=B[kok].parent.getWorldQuaternion(new T.Quaternion()),
+   q=p.clone().invert().multiply(don).multiply(p).multiply(B[kok].quaternion).normalize();
+  B[kok].quaternion.copy(sinirla(kok,q)[0]);sahne.updateMatrixWorld()}
+ if(simetri)for(const n of [kok,orta]){const o=B[n].quaternion;B[es(n)].quaternion.set(o.x,-o.y,-o.z,o.w)}
+ de(uc+(dunya(uc).distanceTo(ik.hedef)>.04?' · sınır':''))}
 // Kemiğin ucu ekranda parmağın gittiği yöne gider (her bakış açısında)
 function surukle(s,uc,fx,fy){if(!uc)return;sahne.updateMatrixWorld();kam.updateMatrixWorld();
  const men=mentese(s),p=dunya(s),t=dunya(uc),kol=t.clone().sub(p),
