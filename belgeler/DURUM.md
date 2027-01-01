@@ -26,6 +26,7 @@ Ana hedef görünüş değil, hareket gerçekçiliği.
 - index.html: modelleme (son sohbetlerde test edilmedi)
 - sayfalar/iskelet.html: iskelet ve tüm poz araçları
 - js/kas.js: kas bağlantıları (başlangıç, ara nokta, bitiş)
+- js/omuz.js: kürek, köprücük, üst kol başı; kürek dönmesi yalnız görünüş ve kas ucu (pozları değiştirmez)
 - js/omurga.js: 24 omur, 12 çift kaburga, göğüs kemiği; kemik dönmesini eğri boyunca paylaşır (kaburga ucu göğüs kemiğini izler)
 - belgeler/: DURUM.md, YOL.md, ARASTIRMA.md
 
@@ -52,12 +53,12 @@ Ana hedef görünüş değil, hareket gerçekçiliği.
 - [x] Ön kol ve dizde yeşil halka (kendi ekseninde dönme)
 - [x] Poz kaydet / yükle / sil; hazır pozlar: taş heykel (bağdaş, kadeh), yay germe ayakta, diz çökerek, atlı okçu. Telefonda çalıştı (2027-01-02).
 
-- [~] Çoklu seçimde döndürme halkaları: en üstteki eklemde durur, açı seçili her kemiğe uygulanır. Telefon sonucu bekleniyor.
+- [x] Çoklu seçimde döndürme halkaları: en üstteki eklemde durur, açı seçili her kemiğe uygulanır.
 
 ## Sıradaki iş
 Kullanıcı kararı: deriden (H3) önce iskelet görünümü ve sistemi. Ayrıntı: ARASTIRMA.md "İskelet".
-1. [~] İ1 Omurga ve göğüs: 24 omur, 12 çift kaburga. Sahte telefonda denendi, TELEFON SONUCU BEKLENİYOR.
-2. İ2 Omuz kuşağı: ayrı kürek kemiği, kol kalkınca köprücük ve kürek kendiliğinden oynar
+1. [x] İ1 Omurga ve göğüs: 24 omur, 12 çift kaburga.
+2. [~] İ2 Omuz kuşağı: ayrı kürek, kol 30 dereceyi geçince kendiliğinden döner. Sahte telefonda denendi, TELEFON SONUCU BEKLENİYOR.
 3. İ3 Kemik biçimleri: leğen, kafatası, uzun kemik uçları, diz kapağı
 4. İ4 Görünüm ve hız: kemik rengi, ışık, geometri birleştirme
 5. Sonra H3 deri bağlama; el pozları (zihgir, yay kabzası, kadeh) ve kamera kilidi ertelendi.
@@ -66,6 +67,7 @@ Kullanıcı kararı: deriden (H3) önce iskelet görünümü ve sistemi. Ayrınt
 - Fikir (konuşulmadı): yay, kadeh, at gibi Göktürk nesneleri.
 
 ## Bilinen eksikler
+- Kürek kol kalkışına göre döner; kolun öne/geri uzanmasında göğüs kafesi üstünde kayması henüz yok.
 - Kaslar ana kemiklere bağlı: büyük bükümde ara omur ve kaburgalardan biraz ayrılabilir.
 - 8-10. kaburgaların ön ucunda kıkırdak kemeri yok (İ3).
 - Kas-kas teması ve ezilme yok; kas-kemik ve çarpışma kaba kapsül hesabı (erken/geç durabilir, kaymaz).
