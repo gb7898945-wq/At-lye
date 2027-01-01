@@ -11,7 +11,7 @@ button{background:#48484b;color:#eae6da;border:1px solid #c8c8cc;border-radius:6
 button.secili{background:#c8c8cc;color:#3a3a3c}
 #kol{position:fixed;left:0;right:0;top:44px;background:#3a3a3cd9;padding:4px 12px 8px;display:grid;gap:6px}#kol[hidden]{display:none}#kol label{display:flex;gap:8px;align-items:center}#kol span{width:92px}#kol input{flex:1;height:28px;accent-color:#ff8a1e}
 #secAd{color:#ff8a1e}
-#pin{position:fixed;left:8px;top:52px;z-index:4;padding:8px 12px}#pin[hidden]{display:none}
+#pinler{position:fixed;left:8px;top:52px;z-index:4;display:grid;gap:6px;justify-items:start}#pinler button{padding:8px 12px}#pinler button[hidden]{display:none}
 #kol{top:auto;bottom:0;background:#333336;border-top:1px solid #c8c8cc;border-radius:14px 14px 0 0;padding:0 12px;gap:0;z-index:5}
 #secAd{touch-action:none;cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center}
 #secAd::before{content:'▲'}#kol.acik #secAd::before{content:'▼'}
@@ -20,7 +20,7 @@ button.secili{background:#c8c8cc;color:#3a3a3c}
 </style></head><body>
 <header><h1>İskelet</h1><a href="../index.html">Modelleme</a><span id="durum">Yükleniyor…</span></header>
 <div id="sahne"></div>
-<button id="pin" hidden></button>
+<div id="pinler"><button id="pin" hidden></button><button id="pinSil" hidden></button></div>
 <div id="kol" hidden><div id="secAd" role="button"></div><div id="icerik">
 <label><span>Öne / arkaya</span><input type="range" min="-120" max="120" value="0" data-e="x"></label>
 <label><span>Yana</span><input type="range" min="-120" max="120" value="0" data-e="z"></label>
@@ -161,7 +161,8 @@ const dunya=a=>B[a].getWorldPosition(new T.Vector3());
 const secim=new Set();let coklu=false;
 const deger=(a,b)=>K[a].ust===b||K[b].ust===a;
 const bagli=k=>{if(!k.length)return true;const g=new Set([k[0]]);for(let buyudu=true;buyudu;){buyudu=false;for(const a of k)if(!g.has(a)&&[...g].some(x=>deger(a,x))){g.add(a);buyudu=true}}return g.size===k.length};
-function boya(){for(const m of parcalar){if(!m.userData.asil)m.userData.asil=m.material;m.material=secim.has(m.userData.j)?turuncu:m.userData.asil}}
+const mavi=new T.MeshStandardMaterial({color:0x2fc4ff,roughness:.8});
+function boya(){for(const m of parcalar){if(!m.userData.asil)m.userData.asil=m.material;m.material=secim.has(m.userData.j)?turuncu:pinler.has(m.userData.j)?mavi:m.userData.asil}}
 function secimGoster(){boya();pinGoster();$('kol').hidden=!secim.size||mod!=='poz';
  $('secAd').textContent=(coklu?'Çoklu seçim ('+secim.size+'): ':'Seçili: ')+[...secim].join(', ')}
 function temizle(){secim.clear();coklu=false;secimGoster()}
@@ -212,7 +213,7 @@ function tutBasla(e){const {j,c}=bas.s,m=ekran(dunya(j));let hedef=null;
   if(!u)for(const a of ['LeftHand','RightHand','LeftFoot','RightFoot']){const q=ekran(dunya(a));if(Math.hypot(bas.x-q[0],bas.y-q[1])<24)u=a}
   if(u){sec(u);ik={u,hedef:dunya(u),px:pikselBoyu(dunya(u))}}
   else if(j==='Hips'){sahne.updateMatrixWorld(); // kalça: beden taşınır, ayaklar ve sabit eller yerinde kalır
-   const tutulan=new Map(pinler);for(const a of ['LeftFoot','RightFoot'])if(!tutulan.has(a))tutulan.set(a,durusAl(a));
+   const tutulan=new Map(pinler);for(const y of ['Left','Right'])if(![...pinler.keys()].some(a=>a.startsWith(y)&&/(Leg|Foot|Toe)/.test(a)))tutulan.set(y+'Foot',durusAl(y+'Foot'));
    ik={kalca:true,tutulan,px:pikselBoyu(dunya('Hips'))}}}
  tut={id:e.pointerId,ik,j,c,hedef,once,x:bas.x,y:bas.y}}
 addEventListener('pointermove',e=>{const p=parmak.get(e.pointerId);if(!p)return;
@@ -255,25 +256,44 @@ function coz(uc,hedef){const orta=K[uc].ust,kok=K[orta].ust,[ek,az,cok]=mentese(
    p=B[kok].parent.getWorldQuaternion(new T.Quaternion()),
    q=p.clone().invert().multiply(don).multiply(p).multiply(B[kok].quaternion).normalize();
   B[kok].quaternion.copy(sinirla(kok,q)[0]);sahne.updateMatrixWorld()}}
-// Sabitleme: el/ayak dünyadaki yerini ve duruşunu korur
-const pinler=new Map(),pinIz=new Map();
-const durusAl=a=>{sahne.updateMatrixWorld();return{yer:dunya(a),don:B[a].getWorldQuaternion(new T.Quaternion())}};
-const pinHata=liste=>{sahne.updateMatrixWorld();let h=0;for(const [a,d] of liste)h=Math.max(h,dunya(a).distanceTo(d.yer));return h};
-function sabitle(liste,haric){for(const [a,d] of liste){if(a===haric)continue;
-  sahne.updateMatrixWorld();if(dunya(a).distanceTo(d.yer)<.001&&B[a].getWorldQuaternion(new T.Quaternion()).angleTo(d.don)<.01)continue;
-  coz(a,d.yer);
-  const p=B[a].parent.getWorldQuaternion(new T.Quaternion());B[a].quaternion.copy(sinirla(a,p.invert().multiply(d.don).normalize())[0])}}
-function pinCiz(){for(const [a,m] of pinIz)if(!pinler.has(a)){m.removeFromParent();pinIz.delete(a)}
- for(const [a,d] of pinler){let m=pinIz.get(a);
-  if(!m){m=new T.Mesh(new T.SphereGeometry(.022,12,8),new T.MeshBasicMaterial({color:0x2fc4ff,depthTest:false,transparent:true,opacity:.85}));m.renderOrder=9;sahne.add(m);pinIz.set(a,m)}
-  m.position.copy(d.yer)}}
-function pinYenile(){for(const a of pinler.keys())pinler.set(a,durusAl(a));pinCiz()}
-const uclar=()=>[...new Set([...secim].map(a=>a.match(/^(Left|Right)(Hand|ForeArm|Foot|Toe|Leg)/)).filter(Boolean).map(g=>g[1]+(/Hand|Arm/.test(g[2])?'Hand':'Foot')))];
-function pinGoster(){const u=uclar();$('pin').hidden=!u.length||mod!=='poz';
- $('pin').textContent=u.every(a=>pinler.has(a))?'📌 Sabiti kaldır':'📌 Sabitle'}
-$('pin').onclick=()=>{const u=uclar(),kaldir=u.every(a=>pinler.has(a));
+// Sabitleme: istenen her kemik (eklem + ucu) dünyadaki yerini korur, sayı sınırı yok
+const pinler=new Map();
+const cocukAdi=a=>E.find(e=>e[1]===a)?.[0];
+const derinlik=a=>{let n=0;for(;K[a].ust;a=K[a].ust)n++;return n};
+const durusAl=a=>{sahne.updateMatrixWorld();const c=cocukAdi(a);return{yer:dunya(a),uc:c?dunya(c):null,don:B[a].getWorldQuaternion(new T.Quaternion())}};
+const kayma=(a,d)=>Math.max(dunya(a).distanceTo(d.yer),d.uc?dunya(cocukAdi(a)).distanceTo(d.uc):0);
+const pinHata=liste=>{sahne.updateMatrixWorld();let h=0;for(const [a,d] of liste)h=Math.max(h,kayma(a,d));return h};
+// dünya dönüşünü ekleme uygular; menteşe eklemler yalnız kendi ekseninde döner
+function uygula(b,don){const p=B[b].parent.getWorldQuaternion(new T.Quaternion()),q=p.clone().invert().multiply(don).multiply(p).multiply(B[b].quaternion).normalize(),men=mentese(b);
+ if(men){const [ax,az,cok]=men;let aci=2*Math.atan2(q.x*ax.x+q.y*ax.y+q.z*ax.z,q.w);aci=Math.atan2(Math.sin(aci),Math.cos(aci));
+  B[b].quaternion.setFromAxisAngle(ax,T.MathUtils.clamp(aci,az*R,cok*R))}
+ else B[b].quaternion.copy(sinirla(b,q)[0]);
+ sahne.updateMatrixWorld()}
+// Genel çözücü: kemiğin iki ucunu, üstündeki eklemleri sırayla döndürerek yerine getirir
+function zincirCoz(a,d,liste,haric){const zincir=[a];
+ for(let b=K[a].ust;b&&!liste.has(b)&&!haric.has(b)&&(b!=='Hips'||zincir.length<2);b=K[b].ust)zincir.push(b);
+ const hedefler=d.uc?[[a,d.yer],[cocukAdi(a),d.uc]]:[[a,d.yer]];
+ for(let tur=0;tur<12&&kayma(a,d)>.002;tur++)for(const b of zincir){
+  const o=dunya(b),top=new T.Quaternion(0,0,0,0);let n=0;
+  for(const [e,h] of hedefler){if(e===b)continue;const v=dunya(e).sub(o),w=h.clone().sub(o);if(v.lengthSq()<1e-8||w.lengthSq()<1e-8)continue;
+   const q=new T.Quaternion().setFromUnitVectors(v.normalize(),w.normalize());top.set(top.x+q.x,top.y+q.y,top.z+q.z,top.w+q.w);n++}
+  if(n)uygula(b,top.normalize())}}
+// el/ayak için hazır iki kemik çözümü (aradaki kemikler serbestse)
+const uzuvUcu=(a,liste,haric)=>/^(Left|Right)(Hand|Foot)$/.test(a)&&![K[a].ust,K[K[a].ust].ust].some(b=>liste.has(b)||haric.has(b));
+function sabitle(liste,haric){sahne.updateMatrixWorld();
+ for(const [a,d] of [...liste].sort((x,y)=>derinlik(x[0])-derinlik(y[0]))){if(haric.has(a))continue;
+  sahne.updateMatrixWorld();if(kayma(a,d)<.001&&B[a].getWorldQuaternion(new T.Quaternion()).angleTo(d.don)<.01)continue;
+  if(uzuvUcu(a,liste,haric)){coz(a,d.yer);
+   const p=B[a].parent.getWorldQuaternion(new T.Quaternion());B[a].quaternion.copy(sinirla(a,p.invert().multiply(d.don).normalize())[0])}
+  else zincirCoz(a,d,liste,haric)}}
+function pinYenile(){for(const a of [...pinler.keys()])pinler.set(a,durusAl(a));boya()}
+function pinGoster(){const u=[...secim];$('pin').hidden=!u.length||mod!=='poz';
+ $('pin').textContent=u.every(a=>pinler.has(a))?'📌 Sabiti kaldır':'📌 Sabitle';
+ $('pinSil').hidden=!pinler.size||mod!=='poz';$('pinSil').textContent='Hepsini bırak ('+pinler.size+')'}
+$('pin').onclick=()=>{const u=[...secim],kaldir=u.every(a=>pinler.has(a));
  for(const a of u)kaldir?pinler.delete(a):pinler.set(a,durusAl(a));
- pinCiz();pinGoster();de(u.join(', ')+(kaldir?' serbest':' sabitlendi'))};
+ temizle();de(u.join(', ')+(kaldir?' serbest':' sabitlendi'))};
+$('pinSil').onclick=()=>{pinler.clear();boya();pinGoster();de('Sabitler kaldırıldı')};
 // Kalçayı taşı (bütün beden onunla gelir)
 function tasi(ik,fx,fy){kaydir(B.Hips.position,fx*ik.px,fy*ik.px);de('Beden taşınıyor')}
 // Çarpışma: her parça et kalınlığında bir kapsül; iç içe geçme artacaksa hareket durur
@@ -300,13 +320,14 @@ function gecme(){sahne.updateMatrixWorld();const u=KAP.map(k=>[dunya(k[0]),dunya
 gecme().forEach((g,i)=>CIFT[i][2]=g); // dinlenme duruşundaki temas serbest
 // hareketi uygula; çarpıyorsa yarısını, çeyreğini dene, olmazsa durdur
 function carpmadan(fn,ik){const adlar=E.map(e=>e[0]),once=adlar.map(a=>B[a].quaternion.clone()),yer=B.Hips.position.clone(),h=ik?.hedef?.clone(),g0=gecme(),
-  liste=ik?.tutulan||pinler,surulen=ik?.u,h0=pinHata([...liste].filter(([a])=>a!==surulen));
+  liste=ik?.tutulan||pinler,serbest=new Set(ik?.kalca?[]:ik?[ik.u]:secim),
+  tutulanlar=()=>[...liste].filter(([a])=>!serbest.has(a)),h0=pinHata(tutulanlar());
  let neden='Çarpışma: daha fazla gidemez';
- for(const k of [1,.5,.25,.1]){fn(k);sabitle(liste,surulen);
-  const kacti=pinHata([...liste].filter(([a])=>a!==surulen))>Math.max(.015,h0+1e-5);
+ for(const k of [1,.5,.25,.1]){fn(k);sabitle(liste,serbest);
+  const kacti=pinHata(tutulanlar())>Math.max(.015,h0+1e-5);
   if(!kacti&&!gecme().some((g,i)=>g>CIFT[i][2]+(KAP[CIFT[i][0]][3]==='parmak'||KAP[CIFT[i][1]][3]==='parmak'?.001:.006)&&g>g0[i]+1e-6)){
-   if(pinler.has(surulen)){pinler.set(surulen,durusAl(surulen));pinCiz()}return}
-  if(kacti)neden='Sabit nokta: uzuv yetişmiyor';
+   for(const a of serbest)if(pinler.has(a))pinler.set(a,durusAl(a));return}
+  if(kacti)neden='Sabit kemik: daha fazla gidemez';
   adlar.forEach((a,i)=>B[a].quaternion.copy(once[i]));B.Hips.position.copy(yer);if(h)ik.hedef.copy(h)}
  de(neden)}
 // Kemiğin ucu ekranda parmağın gittiği yöne gider (her bakış açısında)
@@ -352,7 +373,7 @@ for(const b of $('bak').children)b.onclick=()=>{const a=b.dataset.b;sahne.update
 for(const b of $('modlar').children)b.onclick=()=>{mod=b.dataset.m;for(const c of $('modlar').children)c.classList.toggle('secili',c===b);secimGoster()};
 $('sim').onclick=()=>{simetri=!simetri;$('sim').textContent='Simetri: '+(simetri?'açık':'kapalı');$('sim').classList.toggle('secili',simetri)};
 $('geri').onclick=()=>{if(gecmis.length){yukle(gecmis.pop());kaydet()}};
-$('sifirla').onclick=()=>{gecmis.push(al());for(const [a] of E){B[a].quaternion.identity();B[a].position.copy(dinlenme[a])}pinler.clear();pinCiz();pinGoster();ciz();kaydet()};
+$('sifirla').onclick=()=>{gecmis.push(al());for(const [a] of E){B[a].quaternion.identity();B[a].position.copy(dinlenme[a])}pinler.clear();boya();pinGoster();ciz();kaydet()};
 $('glb').onclick=()=>new GLTFExporter().parse(B.Hips,s=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s]));a.download='bilge-iskelet.glb';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)},e=>de('GLB hatası: '+e.message),{binary:true});
 const boyut=()=>{const w=alan.clientWidth,h=alan.clientHeight;r.setSize(w,h);kam.aspect=w/h;kam.updateProjectionMatrix()};
 addEventListener('resize',boyut);boyut();
