@@ -49,14 +49,16 @@ Ana hedef görünüş değil, hareket gerçekçiliği.
 - [x] Omuz: öne/yana ~180, geri ~57, karşıya ~54, kendi ekseninde ~-105/+115
 - [x] Eklem sınırları (derece): dirsek 150; ön kol 80/80; bilek bükme 80, geri 70, yana 20/30; diz 135; kaval (diz bükülüyken) içe 30, dışa 40; kalça 120/30, açma 45, kapama 30, dönme 45; ayak bileği 20/50, içe 35, dışa 15; bel+sırt 90/30/30/30; boyun 45/45/45, dönme 75; parmak 90/100/90; başparmak 55/50/80; ayak parmağı 70/45, uç 50
 - [x] Ön kol ve dizde yeşil halka (kendi ekseninde dönme)
-- [~] Poz kaydet / yükle / sil; hazır pozlar: taş heykel (bağdaş, kadeh), yay germe ayakta, diz çökerek, atlı okçu. Telefonda HENÜZ DENENMEDİ.
+- [x] Poz kaydet / yükle / sil; hazır pozlar: taş heykel (bağdaş, kadeh), yay germe ayakta, diz çökerek, atlı okçu. Telefonda çalıştı (2027-01-02).
 
 ## Sıradaki iş
-1. Poz sürümünün telefon sonucunu al (kullanıcı yüklediyse).
-2. Hazır el pozları: başparmakla yay çekişi (zihgir), yay kabzası, kadeh tutuşu.
-3. Kamera kilidi.
-4. Yol haritası: H3 deri bağlama, H4 IK (büyük kısmı yapıldı), H5 animasyon.
-- H3 için: jeodezik voksel ağırlık; önce LBS + burulma kemikleri ölç, yetmezse DQS (ayrıntı ARASTIRMA.md). MakeHuman iptal.
+Kullanıcı kararı: deriden (H3) önce iskelet görünümü ve sistemi. Ayrıntı: ARASTIRMA.md "İskelet".
+1. İ1 Omurga ve göğüs: 24 omur, 12 çift kaburga (ONAY BEKLİYOR)
+2. İ2 Omuz kuşağı: ayrı kürek kemiği, kol kalkınca köprücük ve kürek kendiliğinden oynar
+3. İ3 Kemik biçimleri: leğen, kafatası, uzun kemik uçları, diz kapağı
+4. İ4 Görünüm ve hız: kemik rengi, ışık, geometri birleştirme
+5. Sonra H3 deri bağlama; el pozları (zihgir, yay kabzası, kadeh) ve kamera kilidi ertelendi.
+- H3 için: jeodezik voksel ağırlık; önce LBS + burulma kemikleri ölç, yetmezse DQS. MakeHuman iptal.
 - H2 notu: ArmTwist/ForeArmTwist burulmanın yarısını taşır; H3'te deri ağırlıkları bunlara verilecek.
 - Fikir (konuşulmadı): yay, kadeh, at gibi Göktürk nesneleri.
 

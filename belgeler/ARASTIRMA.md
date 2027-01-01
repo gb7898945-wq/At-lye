@@ -28,3 +28,28 @@ Karar önerisi (onay bekliyor)
 - Geniş kas birden çok yolla gösterilir (büyük kalça, göğüs, deltoid). https://pmc.ncbi.nlm.nih.gov/articles/PMC2903973
 - Seçim: ara noktalı çizgi yolu; sarma yüzeyi yok. OpenSim verisi ve kodu alınmadı.
 - H3'teki MakeHuman önerisi iptal: lisanslı hazır varlık istenmiyor.
+
+## İskelet görünümü ve sistemi (2027-01-02)
+Koddaki durum
+- Omur 21 (gerçekte boyun 7, sırt 12, bel 5 = 24); kaburga 10 çift, hepsi Spine2'ye bağlı (alt kaburgalar bel bükümünü izlemiyor).
+- Kürek düz üçgen, köprücükle tek parça; kol kalkınca kendiliğinden oynamıyor.
+- İskelet 214 ayrı parça (kas hariç).
+
+Omuz ritmi
+- Üst kol ile kürek dönmesi toplamda yaklaşık 2:1, açıya göre değişir; ilk 30 derecede kürek az oynar.
+  https://pmc.ncbi.nlm.nih.gov/articles/PMC3377910
+- Kol kalkarken köprücük: uzun ekseninde ~30 geriye döner, ~15 geri çekilir, genelde <10 yükselir.
+  https://pmc.ncbi.nlm.nih.gov/articles/PMC3010321/
+
+Benzer sistem
+- SKEL: kürek göğüs kafesi üstünde kayar, omurga eğri olarak modellenir. Araştırma amaçlı; veri ve kod alınmaz, yalnız fikir.
+  https://skel.is.tue.mpg.de
+
+Hazır modeller (alınmayacak, yalnız gözle başvuru)
+- Z-Anatomy CC BY-SA 4.0: https://github.com/Z-Anatomy/Models-of-human-anatomy
+- BodyParts3D CC lisanslı: https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html
+
+Seçim
+- Kemik adları ve ana eklemler korunur (kayıtlı pozlar, GLB). Ara omur ve kürek yardımcı düğüm olur, dönmeyi paylaşır.
+- Biçimler kendi kodumuzla (profil döndürme, kesit dizme).
+
