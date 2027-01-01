@@ -52,6 +52,8 @@ Ana hedef görünüş değil, hareket gerçekçiliği.
 - [x] Ön kol ve dizde yeşil halka (kendi ekseninde dönme)
 - [x] Poz kaydet / yükle / sil; hazır pozlar: taş heykel (bağdaş, kadeh), yay germe ayakta, diz çökerek, atlı okçu. Telefonda çalıştı (2027-01-02).
 
+- [~] Çoklu seçimde döndürme halkaları: en üstteki eklemde durur, açı seçili her kemiğe uygulanır. Telefon sonucu bekleniyor.
+
 ## Sıradaki iş
 Kullanıcı kararı: deriden (H3) önce iskelet görünümü ve sistemi. Ayrıntı: ARASTIRMA.md "İskelet".
 1. [~] İ1 Omurga ve göğüs: 24 omur, 12 çift kaburga. Sahte telefonda denendi, TELEFON SONUCU BEKLENİYOR.
