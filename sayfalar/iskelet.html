@@ -58,7 +58,10 @@ for(const y of ['Left','Right'])for(const [ust,uc,yer,pay] of [['ForeArm','Hand'
 const eksenOf=a=>dinlenme[a==='Arm'||a.endsWith('Arm')&&!a.endsWith('ForeArm')?a.replace('Arm','ForeArm'):a].clone().normalize();
 function ayir(q,e){const v=q.x*e.x+q.y*e.y+q.z*e.z;let a=2*Math.atan2(v,q.w);a=Math.atan2(Math.sin(a),Math.cos(a));
  const b=new T.Quaternion().setFromAxisAngle(e,a);return[q.clone().multiply(b.clone().invert()),a]}
-function burul(){for(const t of burulma){const e=eksenOf(t.kaynak),a=ayir(B[t.kaynak].quaternion,e)[1];
+function burul(){for(const y of ['Left','Right']){const m=donerler[y+'ForeArm'];if(!m)continue;const h=y+'Hand',e=eksenOf(h),a=ayir(B[h].quaternion,e)[1],
+  v=B[h].position,p0=V(0,0,.011),yon=V(0,0,.011).applyAxisAngle(e,a).add(v).sub(p0);
+  m.position.copy(p0);m.quaternion.setFromUnitVectors(Y,yon.clone().normalize());m.scale.y=yon.length()/v.length()}
+ for(const t of burulma){const e=eksenOf(t.kaynak),a=ayir(B[t.kaynak].quaternion,e)[1];
  t.b.position.copy(B[t.uc].position).multiplyScalar(t.yer);t.b.quaternion.setFromAxisAngle(e,a*t.pay)}}
 
 const sahne=new T.Scene(),kam=new T.PerspectiveCamera(40,1,.01,60),r=new T.WebGLRenderer({antialias:true,alpha:true});
@@ -77,7 +80,7 @@ function V0(x,y,z){return new T.Vector3(x,y,z)}
 kamBak(V0(0,.9,0),V0(0,.2,3.4));
 sahne.add(new T.HemisphereLight(0xffffff,0x444444,2),B.Hips,new T.GridHelper(2,10,0x777777,0x555555));
 const mat=new T.MeshStandardMaterial({color:0xb4b2ac,roughness:1}),koyu=new T.MeshStandardMaterial({color:0x333333}),isaret=new T.MeshStandardMaterial({color:0x6f8794}),turuncu=new T.MeshStandardMaterial({color:0xff8a1e,emissive:0x5a2a00,roughness:.7});
-let parcalar=[];
+let parcalar=[];const donerler={};
 function parca(j,c,geo){const m=new T.Mesh(geo,mat);m.userData={j,c};B[j].add(m);parcalar.push(m);return m}
 const Y=new T.Vector3(0,1,0), V=(x,y,z)=>new T.Vector3(x,y,z);
 // Uçları genişleyen kemik gövdesi
@@ -97,7 +100,7 @@ function ciz(){for(const m of parcalar){m.removeFromParent();m.geometry.dispose(
   else if(ad==='HeadTop')continue;
   else if(/ForeArm|Arm$|Leg$|Foot$/.test(ust)&&/(Hand|Foot|ForeArm|Leg)$/.test(ad)){
    if(ad.endsWith('ForeArm'))ekle(kemik(u,t));
-   else if(ad.endsWith('Hand')){ekle(kemik(u,t*.7),V(0,0,.011));ekle(kemik(u,t*.6),V(0,0,-.011))}
+   else if(ad.endsWith('Hand')){donerler[ust]=ekle(kemik(u,t*.7),V(0,0,.011));ekle(kemik(u,t*.6),V(0,0,-.011))}
    else if(ad.endsWith('Foot')){const s=Math.sign(K[ad].p.x);ekle(kemik(u,t),V(-.006*s,0,0));ekle(kemik(u,t*.38),V(.022*s,0,-.008));
     parca(ust,ad,oval(.018,1,1.2,.6)).position.set(0,-.005,.026)}
    else{const s=Math.sign(K[ad].p.x);ekle(kemik(u,t));parca(ust,ad,oval(.024,1,1,1)).position.set(-.012*s,-.01,0)}}
@@ -133,11 +136,29 @@ function ciz(){for(const m of parcalar){m.removeFromParent();m.geometry.dispose(
 
 // Eklem kuralları (derece). Menteşe: tek eksen. Aralık: eksen eksen sınır.
 const R=Math.PI/180, S=a=>a.startsWith('Right')?-1:1, X=new T.Vector3(1,0,0);
-function mentese(a){if(/ForeArm$/.test(a))return[X,-145,0];if(/[a-z]Leg$/.test(a)&&!/UpLeg/.test(a))return[X,0,140];
- if(/(Index|Middle|Ring|Pinky)[23]$/.test(a))return[new T.Vector3(0,0,S(a)),-100,0];if(/Toe\d_[12]$/.test(a))return[X,-50,40]}
+function mentese(a){if(/ForeArm$/.test(a))return[X,-150,0];if(diz(a))return[X,0,135];
+ if(/(Index|Middle|Ring|Pinky)2$/.test(a))return[new T.Vector3(0,0,S(a)),-100,0];if(/(Index|Middle|Ring|Pinky)3$/.test(a))return[new T.Vector3(0,0,S(a)),-90,0];
+ if(/Toe\d_1$/.test(a))return[X,-70,45];if(/Toe\d_2$/.test(a))return[X,0,50]}
+const diz=a=>/^(Left|Right)Leg$/.test(a);
+// eksen eksen sınırlar: [öne-arkaya x], [kendi ekseninde y], [yana z]
 function aralik(a){const s=S(a),z=(i,d)=>s>0?[-i,d]:[-d,i];
- if(/UpLeg$/.test(a))return[[-120,30],[-45,45],z(30,45)];if(/Foot$/.test(a))return[[-20,45],[-15,15],[-20,20]]}
-const BUR=85;
+ if(/UpLeg$/.test(a))return[[-120,30],[-45,45],z(30,45)];if(/Foot$/.test(a))return[[-20,50],[-15,15],z(35,15)];
+ if(/^Spine/.test(a))return[[-10,30],[-10,10],[-10,10]]; // bel+sırt toplam: öne 90, geriye 30, yana 30, dönme 30
+ if(/^(Neck1?|Head)$/.test(a))return[[-15,15],[-25,25],[-15,15]]; // boyun toplam: öne-arkaya 45, yana 45, dönme 75
+ if(/(Index|Middle|Ring|Pinky)1$/.test(a))return[[-20,20],[-5,5],z(90,30)]}
+// Diz bükülüyken kaval kemiği kendi ekseninde döner (90°'de içe 30, dışa 40; düz bacakta kilitli)
+const kavalEks=a=>dinlenme[a.replace('Leg','Foot')].clone().normalize();
+function dizYaz(j,buk,don){const k=T.MathUtils.clamp(buk/(90*R),0,1),[alt,ust]=S(j)>0?[-40,30]:[-30,40];
+ B[j].quaternion.setFromAxisAngle(X,buk).multiply(new T.Quaternion().setFromAxisAngle(kavalEks(j),T.MathUtils.clamp(don,alt*R*k,ust*R*k)))}
+function dizOku(j,q){const[sal,don]=ayir(q,kavalEks(j));let buk=2*Math.atan2(sal.x,sal.w);return[Math.atan2(Math.sin(buk),Math.cos(buk)),don]}
+// ön kol ve kaval: kemiğin kendi ekseninde çevirme
+function kendiEksen(j,aci){
+ if(diz(j)){const[buk,don]=dizOku(j,B[j].quaternion);dizYaz(j,buk,don+aci);const son=dizOku(j,B[j].quaternion)[1];de(j+' dönme '+Math.round(son/R)+'°'+(Math.abs(son-don-aci)>1e-4?' · sınır':''));
+  if(simetri&&!secim.has(es(j))){const o=B[j].quaternion;B[es(j)].quaternion.set(o.x,-o.y,-o.z,o.w)}return}
+ const h=j.replace('ForeArm','Hand'),e=eksenOf(h),[sal,a]=ayir(B[h].quaternion,e),yeni=T.MathUtils.clamp(a+aci,-BUR*R,BUR*R);
+ B[h].quaternion.copy(sal.multiply(new T.Quaternion().setFromAxisAngle(e,yeni)));de(j+' dönme '+Math.round(yeni/R)+'°'+(Math.abs(yeni)>=BUR*R?' · sınır':''));
+ if(simetri&&!secim.has(es(j))){const o=B[h].quaternion;B[es(h)].quaternion.set(o.x,-o.y,-o.z,o.w)}}
+const BUR=80;
 // Omuz: geriye ~60°, karşıya sınırlı; kol ekseninde dönme yaklaşık -105°…+115° (kol kalktıkça dönen ölçüyle)
 function omuzAsim(j,q){const s=S(j),e=eksenOf(j),o=new T.Vector3(.6*s,-.36,.72).normalize(),u=e.clone().applyQuaternion(q);
  const ref=new T.Quaternion().setFromUnitVectors(e,o),tw=p=>{const y=e.clone().applyQuaternion(p),
@@ -146,14 +167,18 @@ function omuzAsim(j,q){const s=S(j),e=eksenOf(j),o=new T.Vector3(.6*s,-.36,.72).
  const zEnAz=T.MathUtils.lerp(-.87,-.4,T.MathUtils.clamp((u.y+.5)/.8,0,1));
  return Math.max(0,-105*R-c,c-115*R)+Math.max(0,zEnAz-u.z)+Math.max(0,-.7-u.x*s)+(u.z<-.25?Math.max(0,-.1-u.x*s):0)}
 function sinirla(j,q){
- if(/(Left|Right)Hand$/.test(j)){const e=eksenOf(j),[sal,a]=ayir(q,e),sifir=new T.Quaternion(),g=sifir.angleTo(sal),lim=K[j].lim*R,
-  b=T.MathUtils.clamp(a,-BUR*R,BUR*R),s=g>lim?sifir.slerp(sal,lim/g):sal;
-  return[s.multiply(new T.Quaternion().setFromAxisAngle(e,b)),g>lim||b!==a]}const ar=aralik(j);
+ if(/(Left|Right)Hand$/.test(j)){const e=eksenOf(j),[sal,a]=ayir(q,e),w=sal.w<0?-1:1,n=Math.hypot(sal.x,sal.y,sal.z),
+  oran=n>1e-9?2*Math.atan2(n,sal.w*w)/n*w:0,[zi,za]=S(j)>0?[-80,70]:[-70,80], // eğilme, dönme vektörü olarak ölçülür
+  vx=sal.x*oran,vz=sal.z*oran,x=T.MathUtils.clamp(vx,-20*R,30*R),z=T.MathUtils.clamp(vz,zi*R,za*R),tasti=Math.abs(x-vx)+Math.abs(z-vz)>1e-6,
+  b=T.MathUtils.clamp(tasti?ayir(B[j].quaternion,e)[1]:a,-BUR*R,BUR*R),v=new T.Vector3(x,0,z); // sınıra dayanınca bilek kendiliğinden dönmez
+  v.addScaledVector(e,-v.dot(e));
+  const yeni=tasti?new T.Quaternion().setFromAxisAngle(v.clone().normalize(),Math.hypot(x,z)):sal;
+  return[yeni.clone().multiply(new T.Quaternion().setFromAxisAngle(e,b)),tasti||b!==a]}const ar=aralik(j);
  if(ar){const e=new T.Euler().setFromQuaternion(q,'XZY');let v=false;
-  ['x','y','z'].forEach((k,i)=>{const c=T.MathUtils.clamp(e[k],ar[i][0]*R,ar[i][1]*R);if(c!==e[k])v=true;e[k]=c});return[new T.Quaternion().setFromEuler(e),v]}
+  ['x','y','z'].forEach((k,i)=>{const c=T.MathUtils.clamp(e[k],ar[i][0]*R,ar[i][1]*R);if(Math.abs(c-e[k])>1e-6)v=true;e[k]=c});return[new T.Quaternion().setFromEuler(e),v]}
  if(/(Left|Right)Arm$/.test(j)){ // omuz: yön ve kendi ekseninde çevirme insan sınırında; sınır dışındaysa yalnız düzelten harekete izin
   const yeni=omuzAsim(j,q);return yeni<1e-6||yeni<omuzAsim(j,B[j].quaternion)-1e-6?[q,false]:[B[j].quaternion.clone(),true]}
- const lim=K[j].lim*R,sifir=new T.Quaternion(),a=sifir.angleTo(q);return a>lim?[sifir.slerp(q,lim/a),true]:[q,false]}
+ const lim=(/Thumb2$/.test(j)?50:/Thumb3$/.test(j)?80:K[j].lim)*R,sifir=new T.Quaternion(),a=sifir.angleTo(q);return a>lim?[sifir.slerp(q,lim/a),true]:[q,false]}
 let mod='poz',simetri=true,gecmis=[],tut=null;
 const al=()=>JSON.stringify(Object.fromEntries(E.map(([a])=>[a,[B[a].quaternion.toArray(),B[a].position.toArray()]])));
 function yukle(s){try{const d=JSON.parse(s);for(const a in d)if(B[a]&&d[a].flat().every(Number.isFinite)){B[a].quaternion.fromArray(d[a][0]);B[a].position.fromArray(d[a][1])}}catch(e){de('Kayıt bozuk, atlandı')}ciz();pinYenile()}
@@ -192,9 +217,10 @@ function secimde(x,y){const h=bul(x,y);if(h&&secim.has(h.j))return h;
   u=Math.hypot(x-(a[0]+b[0])/2,y-(a[1]+b[1])/2);if(u<en){en=u;son={j,c}}}return son}
 
 // Bir eklemi dünya ekseni çevresinde döndür (eklem sınırları korunur)
-function dondur(j,eksen,aci){const b=B[j],ust=b.parent.getWorldQuaternion(new T.Quaternion()),men=mentese(j);
- if(men){const [ax,az,cok]=men,pay=ax.clone().applyQuaternion(ust).dot(eksen),su=2*Math.atan2(b.quaternion.x*ax.x+b.quaternion.y*ax.y+b.quaternion.z*ax.z,b.quaternion.w),
-   yeni=T.MathUtils.clamp(su+aci*pay,az*R,cok*R);b.quaternion.setFromAxisAngle(ax,yeni);
+function dondur(j,eksen,aci){if((diz(j)||/ForeArm$/.test(j))){const u=dunya(cocukAdi(j)).sub(dunya(j)).normalize().dot(eksen);if(Math.abs(u)>.9){kendiEksen(j,aci*Math.sign(u));return}}
+ const b=B[j],ust=b.parent.getWorldQuaternion(new T.Quaternion()),men=mentese(j);
+ if(men){const [ax,az,cok]=men,pay=ax.clone().applyQuaternion(ust).dot(eksen),[dbuk,ddon]=diz(j)?dizOku(j,b.quaternion):[],su=diz(j)?dbuk:2*Math.atan2(b.quaternion.x*ax.x+b.quaternion.y*ax.y+b.quaternion.z*ax.z,b.quaternion.w),
+   yeni=T.MathUtils.clamp(su+aci*pay,az*R,cok*R);if(diz(j))dizYaz(j,yeni,ddon);else b.quaternion.setFromAxisAngle(ax,yeni);
   de(j+' '+Math.round(Math.abs(yeni)/R)+'°'+(yeni===az*R||yeni===cok*R?' · sınır':''))}
  else{const q=ust.clone().invert().multiply(new T.Quaternion().setFromAxisAngle(eksen,aci)).multiply(ust).multiply(b.quaternion).normalize(),[son,vurdu]=sinirla(j,q);
   b.quaternion.copy(son);de(j+(vurdu?' · sınır':''))}
@@ -205,8 +231,8 @@ const yedekle=()=>{gecmis.push(al());if(gecmis.length>30)gecmis.shift()};
 const HN=64,halkaGeo=new T.TorusGeometry(1,.022,6,HN),kalinGeo=new T.TorusGeometry(1,.06,8,HN),HRENK=[0xff5a4a,0x4adf6a,0x4a8cff],HAD=['Kırmızı','Yeşil','Mavi'];let halkaAcik=true,secHalka=null,halkaKemik=null;
 const halkalar=HRENK.map(renk=>{const m=new T.Mesh(halkaGeo,new T.MeshBasicMaterial({color:renk,depthTest:false,transparent:true,opacity:.85}));m.renderOrder=10;m.visible=false;sahne.add(m);return m});
 function halkaEksen(j){const men=mentese(j);
- if(men)return[men[0].clone().applyQuaternion(B[j].parent.getWorldQuaternion(new T.Quaternion())),null,null];
- const d=dunya(cocukAdi(j)).sub(dunya(j)).normalize(),q=B[j].getWorldQuaternion(new T.Quaternion()),a=V0(1,0,0).applyQuaternion(q);
+ if(men)return[men[0].clone().applyQuaternion(B[j].parent.getWorldQuaternion(new T.Quaternion())),diz(j)||/ForeArm$/.test(j)?dunya(cocukAdi(j)).sub(dunya(j)).normalize():null,null];
+ const d=dunya(/Hand$/.test(j)?j+'Middle1':cocukAdi(j)).sub(dunya(j)).normalize(),q=B[j].getWorldQuaternion(new T.Quaternion()),a=V0(1,0,0).applyQuaternion(q);
  a.addScaledVector(d,-a.dot(d));if(a.lengthSq()<.01){a.set(0,0,1).applyQuaternion(q);a.addScaledVector(d,-a.dot(d))}
  a.normalize();return[a,d,a.clone().cross(d).normalize()]}
 function halkaGuncelle(){const j=halkaAcik&&mod==='poz'&&secim.size===1?[...secim][0]:null,ek=j?halkaEksen(j):[];
@@ -217,6 +243,7 @@ function halkaBul(x,y){halkaGuncelle();sahne.updateMatrixWorld();kam.updateMatri
  halkalar.forEach((m,n)=>{if(!m.visible)return;const ek=secHalka===n?14:0;
   for(let i=0;i<HN;i++){const a=i/HN*Math.PI*2,yer=V0(Math.cos(a),Math.sin(a),0).applyMatrix4(m.matrixWorld),e=ekran(yer.clone()),u=Math.hypot(x-e[0],y-e[1])-ek;
    if(u<en){en=u;son={n,yer}}}});
+ if(son&&secHalka===null){const o=ekran(dunya([...secim][0]));if(Math.hypot(x-o[0],y-o[1])<24)return null} // merkeze yakın dokunuş kemiğindir
  return son&&halkaTut(son.n,son.yer)}
 // seçili halka varsa boşluktan da tutulur
 function halkaUzak(){const m=halkalar[secHalka];return m&&m.visible?halkaTut(secHalka,V0(1,0,0).applyMatrix4(m.matrixWorld)):null}
@@ -241,7 +268,7 @@ alan.addEventListener('pointerdown',e=>{parmak.set(e.pointerId,{x:e.clientX,y:e.
  if(parmak.size>1){cift=true; // ikinci parmak: kemik hareketini geri al, kameraya geç
   if(tut){yukle(tut.once);gecmis.pop();tut=null}vazgec();return}
  const h=mod==='don'?null:bul(e.clientX,e.clientY),s=mod==='don'?null:secimde(e.clientX,e.clientY);
- const halka=mod==='poz'?halkaBul(e.clientX,e.clientY)||(!h&&secHalka!==null?halkaUzak():null):null;
+ const halka=mod==='poz'&&!(h&&h.j==='Hips'&&secHalka===null&&secim.has('Hips'))?halkaBul(e.clientX,e.clientY)||(!h&&secHalka!==null?halkaUzak():null):null;
  bas={halka,id:e.pointerId,x:e.clientX,y:e.clientY,h,s:h&&h.j==='Hips'&&!coklu?h:s||(coklu?null:h),durum:'bekle'}; // leğene dokunuş seçili komşu kemikten önce gelir
  if(h&&!halka)bas.sure=setTimeout(()=>{if(!bas||bas.durum!=='bekle')return;bas.durum='tamam';
   if(!coklu){coklu=true;secim.clear();secim.add(h.j);de('Çoklu seçim açık');secimGoster()}else sec(h.j);
@@ -289,6 +316,7 @@ const pikselBoyu=v=>2*v.distanceTo(kam.position)*Math.tan(kam.fov*Math.PI/360)/r
 const kaydir=(v,x,y)=>v.addScaledVector(V0(1,0,0).applyQuaternion(kam.quaternion),x).addScaledVector(V0(0,1,0).applyQuaternion(kam.quaternion),-y);
 // Uzuv ucunu hedefe götürür: dirsek/diz uzaklığı, omuz/kalça yönü ayarlar
 function coz(uc,hedef){const orta=K[uc].ust,kok=K[orta].ust,[ek,az,cok]=mentese(orta),isaretli=az<0?az:cok;
+ const kavalDon=diz(orta)?dizOku(orta,B[orta].quaternion)[1]:0;
  sahne.updateMatrixWorld();const a=dunya(kok),ister=hedef.distanceTo(a);
  for(let tur=0;tur<3;tur++){let alt=0,ust=1;
   for(let i=0;i<14;i++){const m=(alt+ust)/2;B[orta].quaternion.setFromAxisAngle(ek,isaretli*R*m);
@@ -297,7 +325,8 @@ function coz(uc,hedef){const orta=K[uc].ust,kok=K[orta].ust,[ek,az,cok]=mentese(
   const don=new T.Quaternion().setFromUnitVectors(dunya(uc).sub(a).normalize(),hedef.clone().sub(a).normalize()),
    p=B[kok].parent.getWorldQuaternion(new T.Quaternion()),
    q=p.clone().invert().multiply(don).multiply(p).multiply(B[kok].quaternion).normalize();
-  B[kok].quaternion.copy(sinirla(kok,q)[0]);sahne.updateMatrixWorld()}}
+  B[kok].quaternion.copy(sinirla(kok,q)[0]);sahne.updateMatrixWorld()}
+ if(diz(orta)){dizYaz(orta,dizOku(orta,B[orta].quaternion)[0],kavalDon);sahne.updateMatrixWorld()}}
 // Sabitleme: istenen her kemik (eklem + ucu) dünyadaki yerini korur, sayı sınırı yok
 const pinler=new Map();
 const cocukAdi=a=>E.find(e=>e[1]===a)?.[0];
@@ -307,7 +336,8 @@ const kayma=(a,d)=>Math.max(dunya(a).distanceTo(d.yer),d.uc?dunya(cocukAdi(a)).d
 const pinHata=liste=>{sahne.updateMatrixWorld();let h=0;for(const [a,d] of liste)h=Math.max(h,kayma(a,d));return h};
 // dünya dönüşünü ekleme uygular; menteşe eklemler yalnız kendi ekseninde döner
 function uygula(b,don){const p=B[b].parent.getWorldQuaternion(new T.Quaternion()),q=p.clone().invert().multiply(don).multiply(p).multiply(B[b].quaternion).normalize(),men=mentese(b);
- if(men){const [ax,az,cok]=men;let aci=2*Math.atan2(q.x*ax.x+q.y*ax.y+q.z*ax.z,q.w);aci=Math.atan2(Math.sin(aci),Math.cos(aci));
+ if(men&&diz(b)){const[buk,don]=dizOku(b,q);dizYaz(b,T.MathUtils.clamp(buk,0,135*R),don)}
+ else if(men){const [ax,az,cok]=men;let aci=2*Math.atan2(q.x*ax.x+q.y*ax.y+q.z*ax.z,q.w);aci=Math.atan2(Math.sin(aci),Math.cos(aci));
   B[b].quaternion.setFromAxisAngle(ax,T.MathUtils.clamp(aci,az*R,cok*R))}
  else B[b].quaternion.copy(sinirla(b,q)[0]);
  sahne.updateMatrixWorld()}
