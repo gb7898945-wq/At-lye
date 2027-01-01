@@ -39,4 +39,5 @@ Sıra: H1, H2, K1 kas bağlantıları (mantık önemli, görünüş değil; kara
 K1 sunuldu, telefonda denenmedi. Eksik: parmak/ayak parmağı kasları, derin omuz kasları, pazının el çevirmesi.
 H1 ve H2 sunuldu, telefonda denenmedi (2027-01-01). H3'e H2 denendikten sonra geç.
 H2 notu: LeftArmTwist, LeftForeArmTwist (ve sağ) burulmanın yarısını taşır; kayda girmez, her karede hesaplanır. Burulma sınırı ±85°. H3'te deri ağırlıkları bu kemiklere verilecek.
+K1-D sunuldu, telefonda denenmedi (2027-01-01): serbest kamera (iki parmak yakınlaştır/kaydır), turuncu seçim, basılı tutunca bağlı kemiklerde çoklu seçim, kaydırıcılar, kas-kemik kapsül çarpışması (yaklaşık; kas-kas çarpışması yok). Kısalan kas rengi artık sarı.
 Depo: https://github.com/gb7898945-wq/At-lye
