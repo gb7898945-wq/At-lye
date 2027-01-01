@@ -231,19 +231,22 @@ function halkaEksen(j){const men=mentese(j);
  const d=dunya(/Hand$/.test(j)?j+'Middle1':cocukAdi(j)).sub(dunya(j)).normalize(),q=B[j].getWorldQuaternion(new T.Quaternion()),a=V0(1,0,0).applyQuaternion(q);
  a.addScaledVector(d,-a.dot(d));if(a.lengthSq()<.01){a.set(0,0,1).applyQuaternion(q);a.addScaledVector(d,-a.dot(d))}
  a.normalize();return[a,d,a.clone().cross(d).normalize()]}
-function halkaGuncelle(){const j=halkaAcik&&mod==='poz'&&secim.size===1?[...secim][0]:null,ek=j?halkaEksen(j):[];
- if(j!==halkaKemik){halkaKemik=j;secHalka=null}
+// çoklu seçimde halkalar en üstteki (köke en yakın) eklemde durur; açı seçili her kemiğe uygulanır
+const kemikDerinlik=j=>{let n=0;while(K[j].ust){j=K[j].ust;n++}return n};
+const sirali=()=>[...secim].sort((a,b)=>kemikDerinlik(a)-kemikDerinlik(b));
+function halkaGuncelle(){const j=halkaAcik&&mod==='poz'&&secim.size?sirali()[0]:null,ek=j?halkaEksen(j):[];
+ const anahtar=j&&[...secim].join();if(anahtar!==halkaKemik){halkaKemik=anahtar;secHalka=null}
  halkalar.forEach((m,i)=>{m.visible=!!ek[i];if(!ek[i])return;const sc=secHalka===i;m.geometry=sc?kalinGeo:halkaGeo;m.material.color.setHex(sc?0xffd21e:HRENK[i]);m.material.opacity=secHalka===null||sc?.9:.3;m.position.copy(dunya(j));m.quaternion.setFromUnitVectors(V0(0,0,1),ek[i]);m.scale.setScalar(62*pikselBoyu(m.position))})}
 // parmağın altındaki halka (seçili halkanın yakalama alanı daha geniş)
 function halkaBul(x,y){halkaGuncelle();sahne.updateMatrixWorld();kam.updateMatrixWorld();let en=20,son=null;
  halkalar.forEach((m,n)=>{if(!m.visible)return;const ek=secHalka===n?14:0;
   for(let i=0;i<HN;i++){const a=i/HN*Math.PI*2,yer=V0(Math.cos(a),Math.sin(a),0).applyMatrix4(m.matrixWorld),e=ekran(yer.clone()),u=Math.hypot(x-e[0],y-e[1])-ek;
    if(u<en){en=u;son={n,yer}}}});
- if(son&&secHalka===null){const o=ekran(dunya([...secim][0]));if(Math.hypot(x-o[0],y-o[1])<24)return null} // merkeze yakın dokunuş kemiğindir
+ if(son&&secHalka===null){const o=ekran(dunya(sirali()[0]));if(Math.hypot(x-o[0],y-o[1])<24)return null} // merkeze yakın dokunuş kemiğindir
  return son&&halkaTut(son.n,son.yer)}
 // seçili halka varsa boşluktan da tutulur
 function halkaUzak(){const m=halkalar[secHalka];return m&&m.visible?halkaTut(secHalka,V0(1,0,0).applyMatrix4(m.matrixWorld)):null}
-function halkaTut(n,yer){const j=[...secim][0],o=dunya(j),eksen=V0(0,0,1).applyQuaternion(halkalar[n].quaternion),
+function halkaTut(n,yer){const j=sirali()[0],o=dunya(j),eksen=V0(0,0,1).applyQuaternion(halkalar[n].quaternion),
   a=ekran(yer.clone()),b=ekran(yer.clone().sub(o).applyAxisAngle(eksen,.05).add(o));
  let tx=(b[0]-a[0])/.05,ty=(b[1]-a[1])/.05,u=Math.hypot(tx,ty);
  if(u<2){tx=0;ty=1;u=1} // halka kenardan görünüyor: yukarı-aşağı sürükle
@@ -254,7 +257,10 @@ function halkaCevir(h,x0,y0,x,y){const [cx,cy]=h.mx;let aci;
  if(Math.abs(h.yuz)>.35&&Math.hypot(x0-cx,y0-cy)>20&&Math.hypot(x-cx,y-cy)>20){
   aci=Math.atan2(y-cy,x-cx)-Math.atan2(y0-cy,x0-cx);aci=Math.atan2(Math.sin(aci),Math.cos(aci))*(h.yuz>0?-1:1)}
  else aci=T.MathUtils.clamp((x-x0)*h.tx+(y-y0)*h.ty,-1,1);
- const n=Math.max(1,Math.ceil(Math.abs(aci)/.05));for(let i=0;i<n;i++)carpmadan(k=>dondur(h.j,h.eksen,aci*k/n))}
+ const n=Math.max(1,Math.ceil(Math.abs(aci)/.05));for(let i=0;i<n;i++)carpmadan(k=>{for(const s of sirali()){let eksen=h.eksen;
+  // yeşil halka: her kemik kendi ekseninde döner
+  if(h.n===1&&s!==h.j)eksen=halkaEksen(s)[1]||h.eksen;
+  dondur(s,eksen,aci*k/n)}})}
 $('halka').onclick=()=>{halkaAcik=!halkaAcik;$('halka').classList.toggle('secili',halkaAcik)};
 
 const parmak=new Map();let bas=null,cift=false;
@@ -266,7 +272,7 @@ alan.addEventListener('pointerdown',e=>{parmak.set(e.pointerId,{x:e.clientX,y:e.
  const h=mod==='don'?null:bul(e.clientX,e.clientY),s=mod==='don'?null:secimde(e.clientX,e.clientY);
  const halka=mod==='poz'&&!(h&&h.j==='Hips'&&secHalka===null&&secim.has('Hips'))?halkaBul(e.clientX,e.clientY)||(!h&&secHalka!==null?halkaUzak():null):null;
  bas={halka,id:e.pointerId,x:e.clientX,y:e.clientY,h,s:h&&h.j==='Hips'&&!coklu?h:s||(coklu?null:h),durum:'bekle'}; // leğene dokunuş seçili komşu kemikten önce gelir
- if(h&&!halka)bas.sure=setTimeout(()=>{if(!bas||bas.durum!=='bekle')return;bas.durum='tamam';
+ if(h&&(!halka||(coklu&&!secim.has(h.j))))bas.sure=setTimeout(()=>{if(!bas||bas.durum!=='bekle')return;bas.durum='tamam';
   if(!coklu){coklu=true;secim.clear();secim.add(h.j);de('Çoklu seçim açık');secimGoster()}else sec(h.j);
   navigator.vibrate?.(30)},450)});
 function tutBasla(e){const {j,c}=bas.s,m=ekran(dunya(j));let hedef=null;
@@ -412,7 +418,7 @@ function surukle(s,uc,fx,fy){if(!uc)return;sahne.updateMatrixWorld();kam.updateM
 const bitir=e=>{if(!parmak.delete(e.pointerId))return;
  if(!parmak.size)cift=false;
  if(bas&&bas.id===e.pointerId){clearTimeout(bas.sure);
-  if(bas.durum==='bekle'&&e.type==='pointerup'&&mod!=='don'){if(bas.halka){secHalka=secHalka===bas.halka.n?null:bas.halka.n;de(secHalka===null?'Halka bırakıldı':HAD[bas.halka.n]+' halka seçildi: sürükle')}else if(bas.h)sec(bas.h.j);else temizle()}bas=null}
+  if(bas.durum==='bekle'&&e.type==='pointerup'&&mod!=='don'){if(bas.halka&&!(coklu&&bas.h&&!secim.has(bas.h.j))){secHalka=secHalka===bas.halka.n?null:bas.halka.n;de(secHalka===null?'Halka bırakıldı':HAD[bas.halka.n]+' halka seçildi: sürükle')}else if(bas.h)sec(bas.h.j);else temizle()}bas=null}
  if(tut&&tut.id===e.pointerId){tut=null;kaydet()}};
 addEventListener('pointerup',bitir);addEventListener('pointercancel',bitir);
 alan.addEventListener('contextmenu',e=>e.preventDefault());
