@@ -5,7 +5,7 @@
 <style>
 body{margin:0;background:#3a3a3c;color:#eae6da;font:15px system-ui,sans-serif}
 header{display:flex;justify-content:space-between;padding:8px 12px}h1{font:700 22px Georgia,serif;margin:0}
-a{color:#eae6da}#sahne{height:52vh;height:max(240px,calc(100dvh - 285px));touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+a{color:#eae6da}#sahne{height:52vh;height:max(240px,calc(100dvh - 335px));touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .sira{display:flex;gap:8px;padding:0 12px 8px}.sira>*{flex:1}
 button{background:#48484b;color:#eae6da;border:1px solid #c8c8cc;border-radius:6px;padding:10px;font:inherit}
 button.secili{background:#c8c8cc;color:#3a3a3c}
@@ -29,6 +29,7 @@ button.secili{background:#c8c8cc;color:#3a3a3c}
 <div class="sira" id="bak"><button data-b="">Tüm</button><button data-b="Head">Baş</button><button data-b="LeftHand">El</button><button data-b="LeftFoot">Ayak</button></div>
 <div class="sira" id="modlar"><button data-m="poz" class="secili">Poz ver</button><button data-m="boy">Kemik boyu</button><button data-m="burul">Burulma</button><button data-m="don">Yalnız kamera</button></div>
 <div class="sira"><button id="sim" class="secili">Simetri: açık</button><button id="geri">Geri al</button><button id="sifirla">Sıfırla</button><button id="glb">GLB indir</button></div>
+<div class="sira"><select id="pozlar" style="flex:2;min-width:0;background:#48484b;color:#eae6da;font:inherit;border:1px solid #c8c8cc;border-radius:6px;padding:8px"></select><button id="pozKaydet">Pozu kaydet</button><button id="pozSil">Sil</button></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as T from 'three';
@@ -447,6 +448,54 @@ $('sim').onclick=()=>{simetri=!simetri;$('sim').textContent='Simetri: '+(simetri
 $('geri').onclick=()=>{if(gecmis.length){yukle(gecmis.pop());kaydet()}};
 $('sifirla').onclick=()=>{gecmis.push(al());for(const [a] of E){B[a].quaternion.identity();B[a].position.copy(dinlenme[a])}pinler.clear();boya();pinGoster();ciz();kaydet()};
 $('glb').onclick=()=>new GLTFExporter().parse(B.Hips,s=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s]));a.download='bilge-iskelet.glb';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)},e=>de('GLB hatası: '+e.message),{binary:true});
+// Hazır pozlar (Göktürk dönemi). Yönler: x = figürün solu, y = yukarı, z = önü
+const Q0=()=>new T.Quaternion(),eul=(x,y,z)=>Q0().setFromEuler(new T.Euler(x*R,y*R,z*R,'XZY'));
+const dq=a=>{sahne.updateMatrixWorld();return B[a].getWorldQuaternion(Q0())};
+const taban=(a,b)=>{const x=a.clone().normalize(),y=b.clone().addScaledVector(x,-b.dot(x)).normalize();return Q0().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,x.clone().cross(y)))};
+// iki kemikli uzuv: üst ve alt kemiğin yönünü verir; dirsek/diz açısı ve üst kemiğin dönüşü hesaplanır
+function uzuvKur(ust,orta,uc,u,l,cerceve){const q=dq(cerceve),U=V0(...u).normalize().applyQuaternion(q),L=V0(...l).normalize().applyQuaternion(q),
+  eu=dinlenme[orta].clone().normalize(),el=dinlenme[uc].clone().normalize(),aci=U.angleTo(L),m=mentese(orta),tam=T.MathUtils.clamp(aci,0,(m[1]<0?-m[1]:m[2])*R),
+  bukum=Q0().setFromAxisAngle(X,m[1]<0?-tam:tam),
+  dunyaQ=aci<.06?Q0().setFromUnitVectors(eu.clone().applyQuaternion(dq(K[ust].ust)),U).multiply(dq(K[ust].ust)):taban(U,L).multiply(taban(eu,el.clone().applyQuaternion(bukum)).invert());
+ B[ust].quaternion.copy(dq(K[ust].ust).invert().multiply(dunyaQ));B[orta].quaternion.copy(bukum)}
+const kol=(y,u,l)=>uzuvKur(y+'Arm',y+'ForeArm',y+'Hand',u,l,'Spine2'), bacak=(y,u,l)=>uzuvKur(y+'UpLeg',y+'Leg',y+'Foot',u,l,'Hips');
+const govde=(leğen,bel,boyun)=>{B.Hips.quaternion.copy(eul(...leğen));for(const a of ['Spine','Spine1','Spine2'])B[a].quaternion.copy(eul(...bel));for(const a of ['Neck','Neck1','Head'])B[a].quaternion.copy(eul(...boyun))};
+const bilek=(y,don)=>B[y+'Hand'].quaternion.setFromAxisAngle(eksenOf(y+'Hand'),don*R);
+function parmaklar(y,a,b,c,bas){const s=S(y);for(const f of ['Index','Middle','Ring','Pinky']){B[y+'Hand'+f+'1'].quaternion.copy(eul(0,0,-a*s));B[y+'Hand'+f+'2'].quaternion.setFromAxisAngle(V0(0,0,s),-b*R);B[y+'Hand'+f+'3'].quaternion.setFromAxisAngle(V0(0,0,s),-c*R)}
+ B[y+'HandThumb2'].quaternion.copy(eul(0,0,-bas*s));B[y+'HandThumb3'].quaternion.copy(eul(0,0,-bas*s))}
+const duzTaban=y=>{const q=eul(0,new T.Euler().setFromQuaternion(dq('Hips'),'YXZ').y/R,0);B[y+'Foot'].quaternion.copy(sinirla(y+'Foot',dq(y+'Leg').invert().multiply(q))[0])};
+const HAZIR={
+ 'Taş heykel: bağdaş, kadeh':()=>{govde([0,0,0],[0,0,0],[0,0,0]);
+  bacak('Left',[.39,-.37,.84],[-.74,-.29,-.61]);bacak('Right',[-.41,-.31,.84],[.76,-.22,-.61]);
+  kol('Right',[-.22,-.95,.22],[.5,.42,.76]);kol('Left',[.28,-.94,.18],[-.55,-.35,.76]);
+  parmaklar('Right',55,60,30,20);parmaklar('Left',70,80,50,25)},
+ 'Yay germe: ayakta':()=>{govde([0,0,0],[0,4,0],[0,24,0]);
+  bacak('Left',[.24,-.97,0],[.24,-.97,0]);bacak('Right',[-.24,-.97,0],[-.24,-.97,0]);
+  kol('Left',[.98,.02,.18],[.98,.02,.18]);kol('Right',[-.96,.08,-.1],[.86,.22,.46]);
+  bilek('Left',-80);parmaklar('Left',70,80,50,25);parmaklar('Right',60,90,60,45);duzTaban('Left');duzTaban('Right')},
+ 'Yay germe: diz çökerek':()=>{govde([0,40,0],[0,-8,0],[0,22,0]);
+  bacak('Left',[.08,-.02,1],[0,-1,.02]);bacak('Right',[-.1,-1,.05],[0,-.03,-1]);
+  kol('Left',[.98,.04,.15],[.98,.04,.15]);kol('Right',[-.96,.08,-.1],[.86,.22,.46]);
+  bilek('Left',-80);parmaklar('Left',70,80,50,25);parmaklar('Right',60,90,60,45);duzTaban('Left')},
+ 'Atlı okçu: geriye atış':()=>{govde([0,0,0],[3,10,0],[0,25,0]);
+  bacak('Left',[.55,-.52,.65],[.02,-.97,-.24]);bacak('Right',[-.55,-.52,.65],[-.02,-.97,-.24]);
+  kol('Left',[.93,.08,-.35],[.93,.08,-.35]);kol('Right',[-.94,.15,-.05],[.9,.25,.35]);
+  bilek('Left',-80);parmaklar('Left',70,80,50,25);parmaklar('Right',60,90,60,45)}};
+const sifirPoz=()=>{for(const [a] of E){B[a].quaternion.identity();B[a].position.copy(dinlenme[a])}};
+function yereKoy(){sahne.updateMatrixWorld();let en=9;for(const [a] of E)en=Math.min(en,dunya(a).y-(/Leg$/.test(a)?.045:/Foot$/.test(a)?.08:.015));B.Hips.position.y-=en}
+const POZK='bilge-pozlar';
+const kayitli=()=>{try{const l=JSON.parse(localStorage.getItem(POZK));return Array.isArray(l)?l:[]}catch(e){return[]}};
+const yazKayit=l=>{try{localStorage.setItem(POZK,JSON.stringify(l));return true}catch(e){de('Telefon kaydetmeye izin vermedi');return false}};
+function pozListe(secili=''){const s=$('pozlar');s.replaceChildren(new Option('Pozlar…',''));
+ const grup=(ad,l)=>{if(!l.length)return;const g=document.createElement('optgroup');g.label=ad;for(const [t,v] of l)g.append(new Option(t,v));s.append(g)};
+ grup('Hazır (Göktürk)',Object.keys(HAZIR).map(a=>[a,'h:'+a]));grup('Kaydettiklerim',kayitli().map((p,i)=>[p.ad,'k:'+i]));s.value=secili}
+$('pozlar').onchange=()=>{const v=$('pozlar').value;if(!v)return;yedekle();pinler.clear();temizle();
+ if(v[0]==='h'){sifirPoz();HAZIR[v.slice(2)]();ciz();yereKoy()}else{const p=kayitli()[+v.slice(2)];if(p)yukle(p.veri)}
+ pinGoster();kaydet();kamBak(V0(0,.75,0),V0(.25,.25,3.1));de(v[0]==='h'?v.slice(2):'Poz yüklendi')};
+$('pozKaydet').onclick=()=>{const l=kayitli();let n=l.length+1;while(l.some(p=>p.ad==='Poz '+n))n++;l.push({ad:'Poz '+n,veri:al()});if(yazKayit(l)){pozListe('k:'+(l.length-1));de('Poz '+n+' kaydedildi')}};
+$('pozSil').onclick=()=>{const v=$('pozlar').value,l=kayitli();if(v[0]!=='k'){de('Silmek için kayıtlı bir poz seç');return}
+ if(!confirm(l[+v.slice(2)].ad+' silinsin mi?'))return;l.splice(+v.slice(2),1);if(yazKayit(l)){pozListe();de('Poz silindi')}};
+pozListe();
 const boyut=()=>{const w=alan.clientWidth,h=alan.clientHeight;r.setSize(w,h);kam.aspect=w/h;kam.updateProjectionMatrix()};
 addEventListener('resize',boyut);boyut();
 ciz();try{const s=localStorage.getItem('bilge-iskelet3');if(s)yukle(s)}catch(e){}
