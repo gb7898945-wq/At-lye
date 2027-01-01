@@ -3,14 +3,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bilge</title>
 <style>
-:root{--zemin:#1e2a2c;--yuz:#2b3a3c;--yazi:#eae6da;--bakir:#c9813f;--turkuaz:#5fb3a8}
+:root{--zemin:#3a3a3c;--yuz:#48484b;--yazi:#eae6da;--bakir:#eae6da;--turkuaz:#c8c8cc}
 *{box-sizing:border-box}body{margin:0;background:var(--zemin);color:var(--yazi);font:15px system-ui,sans-serif}
 header{display:flex;justify-content:space-between;align-items:center;padding:8px 12px}
 h1{font:700 22px Georgia,serif;margin:0;color:var(--bakir)}
-#sahne{height:48vh;touch-action:none}
+#sahne{height:62vh;touch-action:none}
 #panel{padding:10px 12px;display:grid;gap:8px;max-width:640px;margin:auto}
-label{display:grid;grid-template-columns:92px 1fr 40px;gap:8px;align-items:center}
-input[type=range]{width:100%;accent-color:var(--turkuaz)}
+button.secili{background:var(--turkuaz);color:var(--zemin)}
 button,select{background:var(--yuz);color:var(--yazi);border:1px solid var(--turkuaz);border-radius:6px;padding:10px;font:inherit}
 .sira{display:flex;gap:8px}.sira>*{flex:1}
 .haritalar{display:flex;gap:8px}figure{margin:0;flex:1;text-align:center}
@@ -20,14 +19,11 @@ figure canvas{width:100%;background:var(--yuz)}
 <header><h1>Bilge</h1><span id="durum">Yükleniyor…</span></header>
 <div id="sahne"></div>
 <div id="panel">
-<select id="tur" aria-label="Nesne türü">
-<option value="kup">Sandık / blok</option><option value="silindir">Sütun / direk</option>
-<option value="kure">Kaya</option><option value="kap">Küp (çömlek)</option><option value="arazi">Arazi (harita)</option></select>
-<div id="surguler"></div>
-<div class="sira"><button id="glb">GLB indir</button><button id="uvi">UV indir</button><button id="nmi">Normal indir</button></div>
-<button id="sifirla">Ayarları sıfırla</button>
-<div class="haritalar"><figure><canvas id="uv" width="1024" height="1024"></canvas><figcaption>UV haritası</figcaption></figure>
-<figure><canvas id="nm" width="512" height="512"></canvas><figcaption>Normal haritası</figcaption></figure></div>
+<div class="sira" id="modlar"><button data-m="cek" class="secili">Çek</button><button data-m="it">İt</button><button data-m="yumusat">Yumuşat</button><button data-m="don">Döndür</button></div>
+<div class="sira"><button id="kucuk">Fırça −</button><button id="buyuk">Fırça +</button><button id="geri">Geri al</button></div>
+<select id="tur" aria-label="Başlangıç şekli"><option value="kure">Küre</option><option value="kup">Blok</option><option value="silindir">Sütun</option><option value="kap">Küp (çömlek)</option><option value="arazi">Arazi (harita)</option></select>
+<div class="sira"><button id="glb">GLB indir</button><button id="uvi">UV indir</button><button id="sifirla">Şekli sıfırla</button></div>
+<canvas id="uv" width="1024" height="1024" hidden></canvas>
 </div>
 <script>
 setTimeout(()=>{if(!window.hazir)document.getElementById('durum').textContent='Açılamadı: interneti kontrol edip yenile'},12000);
@@ -38,86 +34,90 @@ import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
 const $=id=>document.getElementById(id), de=t=>$('durum').textContent=t;
-const VARSAYILAN={tur:'kup',en:1,boy:1,puruz:.05,doku:6,kabartma:3,tohum:1};
-const ALAN=[['en','Genişlik',.2,3,.05],['boy','Yükseklik',.2,3,.05],['puruz','Pürüz',0,.4,.01],['doku','Doku sıklığı',1,24,1],['kabartma','Kabartma',0,10,.5],['tohum','Tohum',1,99,1]];
-let p={...VARSAYILAN};
-try{const k=JSON.parse(localStorage.getItem('bilge')||'{}');
- for(const a in p) if(typeof k[a]===typeof p[a]) p[a]=k[a];}catch(e){}
-let saglam={...p};
+let tur='kure',mod='cek',R=.35,nokta,komsu,kopya,gecmis=[],darbe=null;
+try{tur=localStorage.getItem('bilge-tur')||tur}catch(e){}
 
-// Gürültü matematiği: tohumlu değer gürültüsü + fBm
-const karma=(x,y,z)=>{const s=Math.sin(x*127.1+y*311.7+z*74.7+p.tohum*13.3)*43758.5453;return s-Math.floor(s)};
-const ara=(a,b,t)=>a+(b-a)*t;
-function gurultu(x,y,z){const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z);
- const f=v=>v*v*(3-2*v),u=f(x-X),v=f(y-Y),w=f(z-Z),k=(i,j,l)=>karma(X+i,Y+j,Z+l);
- return ara(ara(ara(k(0,0,0),k(1,0,0),u),ara(k(0,1,0),k(1,1,0),u),v),ara(ara(k(0,0,1),k(1,0,1),u),ara(k(0,1,1),k(1,1,1),u),v),w)}
-const fbm=(x,y,z)=>{let t=0,g=.5;for(let i=0;i<4;i++){t+=g*gurultu(x,y,z);x*=2;y*=2;z*=2;g/=2}return t};
-
-function geometri(){
- const {tur,en,boy,puruz}=p;let g;
- if(tur==='kup')g=new T.BoxGeometry(en,boy,en,24,24,24);
- else if(tur==='silindir')g=new T.CylinderGeometry(en*.4,en*.5,boy*2,64,32);
- else if(tur==='kure')g=new T.SphereGeometry(en*.7,96,64).scale(1,boy,1);
- else if(tur==='kap')g=new T.LatheGeometry([[0,-.8],[.4,-.8],[.7,-.2],[.65,.3],[.3,.6],[.38,.8]].map(a=>new T.Vector2(a[0]*en,a[1]*boy)),64);
- else g=new T.PlaneGeometry(en*4,en*4,128,128).rotateX(-Math.PI/2);
- const a=g.attributes.position,v=new T.Vector3();
- for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i);
-  if(tur==='arazi')v.y=(fbm(v.x,0,v.z)-.45)*boy*(.5+puruz*4);
-  else{const n=(fbm(v.x*4,v.y*4,v.z*4)-.47)*puruz;v.addScaledVector(v.clone().normalize(),n)}
-  a.setXYZ(i,v.x,v.y,v.z)}
- // Parçalı UV'leri üst üste binmeyen atlasa yerleştir
+function geometri(){let g;const V=a=>a.map(q=>new T.Vector2(q[0],q[1]));
+ if(tur==='kup')g=new T.BoxGeometry(1.4,1.4,1.4,32,32,32);
+ else if(tur==='silindir'){const q=[];for(let i=0;i<12;i++)q.push([i*.04,-1]);for(let i=0;i<40;i++)q.push([.48,-1+i*.05]);for(let i=12;i>=0;i--)q.push([i*.04,1]);g=new T.LatheGeometry(V(q),64)}
+ else if(tur==='kap'){const e=new T.SplineCurve(V([[0,-.8],[.4,-.8],[.7,-.2],[.65,.3],[.3,.6],[.38,.8]]));g=new T.LatheGeometry(e.getPoints(64),64)}
+ else if(tur==='arazi')g=new T.PlaneGeometry(3,3,120,120).rotateX(-Math.PI/2);
+ else{tur='kure';g=new T.SphereGeometry(.9,96,72)}
  const n=g.groups.length;
  if(n>1){const s=Math.ceil(Math.sqrt(n)),uv=g.attributes.uv,bitti=new Set();
   g.groups.forEach((gr,j)=>{for(let i=gr.start;i<gr.start+gr.count;i++){const q=g.index.getX(i);if(bitti.has(q))continue;bitti.add(q);
    uv.setXY(q,(j%s+.02+uv.getX(q)*.96)/s,(Math.floor(j/s)+.02+uv.getY(q)*.96)/s)}})}
- g.computeVertexNormals();
- if(!a.array.every(Number.isFinite))throw Error('geometri bozuk');
  return g}
 
-function uvCiz(g){const c=$('uv').getContext('2d'),uv=g.attributes.uv,ix=g.index;
- c.clearRect(0,0,1024,1024);c.strokeStyle='#5fb3a8';c.lineWidth=.6;c.beginPath();
- for(let i=0;i<ix.count;i+=3){for(let k=0;k<4;k++){const q=ix.getX(i+k%3),x=uv.getX(q)*1024,y=(1-uv.getY(q))*1024;k?c.lineTo(x,y):c.moveTo(x,y)}}
- c.stroke()}
+// Aynı yerdeki köşeleri birlikte oynat: dikişler yırtılmaz
+function kaynakla(g){const a=g.attributes.position,harita=new Map(),no=new Int32Array(a.count);nokta=[];kopya=[];
+ for(let i=0;i<a.count;i++){const v=new T.Vector3().fromBufferAttribute(a,i),k=v.toArray().map(x=>Math.round(x*1e4)).join();
+  if(!harita.has(k)){harita.set(k,nokta.length);nokta.push(v);kopya.push([])}
+  no[i]=harita.get(k);kopya[no[i]].push(i)}
+ komsu=nokta.map(()=>new Set());const ix=g.index;
+ for(let i=0;i<ix.count;i+=3){const t=[0,1,2].map(j=>no[ix.getX(i+j)]);
+  for(const x of t)for(const y of t)if(x!==y)komsu[x].add(y)}}
 
-function normalCiz(){const N=512,h=new Float32Array(N*N),c=$('nm').getContext('2d'),img=c.createImageData(N,N);
- for(let y=0;y<N;y++)for(let x=0;x<N;x++)h[y*N+x]=fbm(x/N*p.doku,y/N*p.doku,.5);
- const H=(x,y)=>h[((y+N)%N)*N+(x+N)%N];
- for(let y=0;y<N;y++)for(let x=0;x<N;x++){
-  const dx=(H(x+1,y)-H(x-1,y))*p.kabartma*8,dy=(H(x,y+1)-H(x,y-1))*p.kabartma*8,l=Math.hypot(dx,dy,1);
-  img.data.set([(-dx/l*.5+.5)*255,(dy/l*.5+.5)*255,(1/l*.5+.5)*255,255],(y*N+x)*4)}
- c.putImageData(img,0,0)}
+function yenile(){const g=model.geometry,a=g.attributes.position;
+ nokta.forEach((v,i)=>{for(const q of kopya[i])a.setXYZ(q,v.x,v.y,v.z)});
+ a.needsUpdate=true;g.computeVertexNormals();
+ // Dikişlerde gölgeyi birleştir, keskin kenarları koru
+ const nr=g.attributes.normal,m=new T.Vector3(),o=new T.Vector3(),t=new T.Vector3();
+ for(const k of kopya){if(k.length<2)continue;const eski=k.map(q=>new T.Vector3().fromBufferAttribute(nr,q));
+  k.forEach((q,i)=>{t.set(0,0,0);for(const e of eski)if(e.dot(eski[i])>.7)t.add(e);t.normalize();nr.setXYZ(q,t.x,t.y,t.z)})}
+ g.computeBoundingSphere();g.computeBoundingBox()}
+const al=()=>nokta.map(v=>v.clone()), yukle=d=>{d.forEach((v,i)=>nokta[i].copy(v));yenile()};
+const kaydet=()=>{try{localStorage.setItem('bilge-tur',tur);localStorage.setItem('bilge-'+tur,JSON.stringify(nokta.flatMap(v=>v.toArray().map(x=>+x.toFixed(4)))))}catch(e){de('Kayıt yapılamadı')}};
 
 const sahne=new T.Scene(),kam=new T.PerspectiveCamera(45,1,.1,100),r=new T.WebGLRenderer({antialias:true,alpha:true});
-kam.position.set(2.5,2,3);r.setPixelRatio(Math.min(devicePixelRatio,1.5));$('sahne').append(r.domElement);
-const kontrol=new OrbitControls(kam,r.domElement);
-sahne.add(new T.HemisphereLight(0xffffff,0x334444,1.6));
-const gunes=new T.DirectionalLight(0xfff0dd,2);gunes.position.set(3,4,2);sahne.add(gunes);
-const doku=new T.CanvasTexture($('nm'));
-const model=new T.Mesh(new T.BufferGeometry(),new T.MeshStandardMaterial({color:0xb99a76,roughness:.8,normalMap:doku,side:T.DoubleSide}));
+kam.position.set(2.2,1.8,2.8);r.setPixelRatio(Math.min(devicePixelRatio,1.5));$('sahne').append(r.domElement);
+const kontrol=new OrbitControls(kam,r.domElement);kontrol.enablePan=false;
+sahne.add(new T.HemisphereLight(0xffffff,0x444444,1.8));
+const isik=new T.DirectionalLight(0xffffff,1.4);isik.position.set(1,1,1);kam.add(isik);sahne.add(kam);
+const model=new T.Mesh(new T.BufferGeometry(),new T.MeshStandardMaterial({color:0x8c8c8c,roughness:1,metalness:0,side:T.DoubleSide}));
 sahne.add(model);
 const boyut=()=>{const w=$('sahne').clientWidth,h=$('sahne').clientHeight;r.setSize(w,h);kam.aspect=w/h;kam.updateProjectionMatrix()};
 addEventListener('resize',boyut);boyut();
 
-function kur(){try{
-  const g=geometri();model.geometry.dispose();model.geometry=g;uvCiz(g);normalCiz();doku.needsUpdate=true;
-  saglam={...p};try{localStorage.setItem('bilge',JSON.stringify(p))}catch(e){}
-  de(g.attributes.position.count+' köşe')
- }catch(e){p={...saglam};arayuz();de('Hata: '+e.message+' (son sağlam ayara dönüldü)')}}
+function kur(){model.geometry.dispose();model.geometry=geometri();kaynakla(model.geometry);gecmis=[];
+ try{const d=JSON.parse(localStorage.getItem('bilge-'+tur));
+  if(d&&d.length===nokta.length*3&&d.every(Number.isFinite))nokta.forEach((v,i)=>v.fromArray(d,i*3))}catch(e){}
+ yenile();$('tur').value=tur;de(nokta.length+' nokta')}
 
-let bekle;
-function arayuz(){$('tur').value=p.tur;$('surguler').innerHTML='';
- for(const [a,ad,min,max,adim] of ALAN){const l=document.createElement('label');
-  l.innerHTML=`${ad}<input type="range" min="${min}" max="${max}" step="${adim}" value="${p[a]}"><output>${p[a]}</output>`;
-  l.querySelector('input').oninput=e=>{p[a]=+e.target.value;l.querySelector('output').value=p[a];clearTimeout(bekle);bekle=setTimeout(kur,150)};
-  $('surguler').append(l)}}
+const isin=new T.Raycaster(),fare=new T.Vector2();
+function vur(e){const k=r.domElement.getBoundingClientRect();
+ fare.set((e.clientX-k.left)/k.width*2-1,-(e.clientY-k.top)/k.height*2+1);
+ isin.setFromCamera(fare,kam);return isin.intersectObject(model)[0]}
+function fircala(h){const yon=h.face.normal.clone();if(yon.dot(isin.ray.direction)>0)yon.negate();
+ const yeni=[];
+ nokta.forEach((v,i)=>{const d=v.distanceTo(h.point);if(d>R)return;const w=(1-(d/R)**2)**2;
+  if(mod==='yumusat'){const o=new T.Vector3();for(const j of komsu[i])o.add(nokta[j]);yeni.push([i,v.clone().lerp(o.divideScalar(komsu[i].size),w*.6)])}
+  else yeni.push([i,v.clone().addScaledVector(yon,(mod==='cek'?1:-1)*R*.06*w)])});
+ for(const [i,v] of yeni)nokta[i].copy(v);
+ yenile()}
+
+const alan=$('sahne');
+alan.addEventListener('pointerdown',e=>{if(mod==='don'||darbe!==null||!e.isPrimary)return;
+ const h=vur(e);if(!h)return;kontrol.enabled=false;darbe=e.pointerId;gecmis.push(al());if(gecmis.length>20)gecmis.shift();fircala(h)},true);
+addEventListener('pointermove',e=>{if(e.pointerId!==darbe)return;const h=vur(e);if(h)fircala(h)});
+function bitir(e){if(e.pointerId!==darbe)return;darbe=null;kontrol.enabled=true;
+ if(nokta.every(v=>Number.isFinite(v.x+v.y+v.z)))kaydet();else{yukle(gecmis.pop());de('Bozulma düzeltildi')}}
+addEventListener('pointerup',bitir);addEventListener('pointercancel',bitir);
+
+for(const b of $('modlar').children)b.onclick=()=>{mod=b.dataset.m;for(const c of $('modlar').children)c.classList.toggle('secili',c===b)};
+$('kucuk').onclick=()=>{R=Math.max(.08,R/1.4);de('Fırça '+R.toFixed(2))};
+$('buyuk').onclick=()=>{R=Math.min(1,R*1.4);de('Fırça '+R.toFixed(2))};
+$('geri').onclick=()=>{if(gecmis.length){yukle(gecmis.pop());kaydet()}else de('Geri alınacak işlem yok')};
+$('tur').onchange=e=>{tur=e.target.value;kur();kaydet()};
+$('sifirla').onclick=()=>{gecmis.push(al());const g=geometri();const a=nokta;kaynakla(g);const ilk=al();g.dispose();nokta=a;yukle(ilk);kaydet()};
 const indir=(blob,ad)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=ad;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
-$('tur').onchange=e=>{p.tur=e.target.value;kur()};
-$('sifirla').onclick=()=>{p={...VARSAYILAN};arayuz();kur()};
-$('uvi').onclick=()=>$('uv').toBlob(b=>indir(b,'bilge-uv.png'));
-$('nmi').onclick=()=>$('nm').toBlob(b=>indir(b,'bilge-normal.png'));
-$('glb').onclick=()=>new GLTFExporter().parse(model,s=>indir(new Blob([s]),'bilge-'+p.tur+'.glb'),e=>de('GLB hatası: '+e.message),{binary:true});
+$('uvi').onclick=()=>{const c=$('uv').getContext('2d'),g=model.geometry,uv=g.attributes.uv,ix=g.index;
+ c.clearRect(0,0,1024,1024);c.strokeStyle='#000';c.lineWidth=.6;c.beginPath();
+ for(let i=0;i<ix.count;i+=3)for(let k=0;k<4;k++){const q=ix.getX(i+k%3),x=uv.getX(q)*1024,y=(1-uv.getY(q))*1024;k?c.lineTo(x,y):c.moveTo(x,y)}
+ c.stroke();$('uv').toBlob(b=>indir(b,'bilge-uv.png'))};
+$('glb').onclick=()=>new GLTFExporter().parse(model,s=>indir(new Blob([s]),'bilge-'+tur+'.glb'),e=>de('GLB hatası: '+e.message),{binary:true});
 r.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();de('Grafik durdu, geri bekleniyor…')});
-r.domElement.addEventListener('webglcontextrestored',()=>{doku.needsUpdate=true;kur()});
-arayuz();kur();window.hazir=true;
+r.domElement.addEventListener('webglcontextrestored',()=>{yenile();de('Grafik geri geldi')});
+kur();window.hazir=true;
 r.setAnimationLoop(()=>r.render(sahne,kam));
 </script></body></html>

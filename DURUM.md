@@ -12,7 +12,9 @@ Yeni sohbette önce YALNIZ bu dosyayı oku. Diğerlerini sadece görev gerektiri
 - YOL.md: aşamalar ve teknik kararlar
 
 ## Görevler
-- [~] A1: parametrik nesne, arazi, UV atlası, normal haritası, GLB, hata geri alma
+- [~] A1: düz gri model, parmakla Çek/İt/Yumuşat, geri al, UV, GLB, otomatik kayıt
 
 ## Son not
-A1 sunuldu, telefonda henüz denenmedi. Sırada A2.
+Kullanıcı isteği: gerçek modelleme programı gibi gri, dokusuz; sürgü yok, dokunmatikle düzenleme.
+Normal haritası A2'ye (doku) alındı. Telefonda henüz denenmedi.
+Depo: https://github.com/gb7898945-wq/At-lye
