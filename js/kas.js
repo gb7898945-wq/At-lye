@@ -43,7 +43,7 @@ Baldır|Ön kaval kası|.012|Ayağı yukarı çeker|Leg .12 .44 .015;Leg .112 .2
 const ORTAK=/^(Hips|Spine|Spine1|Spine2|Neck|Neck1|Head)$/;
 const COCUK={Spine:'Spine1',Spine1:'Spine2',Spine2:'Neck',Shoulder:'Arm',Arm:'ForeArm',ForeArm:'Hand',UpLeg:'Leg',Leg:'Foot'};
 
-export function kasKur(T,sahne,B,K){
+export function kasKur(T,sahne,B,K,kurekte){
  const Y=new T.Vector3(0,1,0), kaslar=[];
  // dinlenme duruşunda (dönmesiz) bir kemiğin dünya konumu, güncel kemik boylarıyla
  const dinKonum=b=>{const v=new T.Vector3();for(;b&&b.isBone;b=b.parent)v.add(b.position);return v};
@@ -64,7 +64,8 @@ export function kasKur(T,sahne,B,K){
    const o=w.sub(temel), c=COCUK[ad]&&(ORTAK.test(ad)?COCUK[ad]:y+COCUK[ad]);
    let eks=null,t=0;
    if(c){eks=K[c].p.clone().sub(K[ana].p);t=o.dot(eks)/eks.lengthSq()}
-   return{b:B[ana],o,c,eks,t,yer:new T.Vector3(),din:new T.Vector3()}});
+   // omzun arka noktaları kürek kemiğindedir
+   return{b:B[ana],kurek:ad==='Shoulder'&&z<-.03?y:null,o,c,eks,t,yer:new T.Vector3(),din:new T.Vector3()}});
   const mat=new T.MeshStandardMaterial({color:0x9c4a42,roughness:.8,transparent:true,opacity:.85});
   const n=(noktalar.length-1)*ADIM+1,geo=new T.BufferGeometry(),dizin=[];
   geo.setAttribute('position',new T.BufferAttribute(new Float32Array(n*HALKA*3),3));
@@ -111,7 +112,7 @@ export function kasKur(T,sahne,B,K){
   if(degisti){sahne.updateMatrixWorld();
   for(const k of kaslar){let boy=0,din=0,uzunI=0,enUzun=0;
    k.noktalar.forEach((n,i)=>{d.copy(n.o);if(n.c)d.addScaledVector(B[n.c].position.clone().sub(n.eks),n.t);
-    n.din.copy(dinKonum(n.b)).add(d);n.yer.copy(d).applyMatrix4(n.b.matrixWorld);
+    n.din.copy(dinKonum(n.b)).add(d);if(n.kurek&&kurekte)kurekte(n.kurek,d);n.yer.copy(d).applyMatrix4(n.b.matrixWorld);
     if(i){const p=k.noktalar[i-1],u=n.yer.distanceTo(p.yer);boy+=u;din+=n.din.distanceTo(p.din);if(u>enUzun){enUzun=u;uzunI=i-1}}});
    k.oran=boy/din;k.uzunI=uzunI}
   // kemik boyu değiştiyse dinlenme sınırları yenilenir (yuvarlama farkı sayılmaz)
