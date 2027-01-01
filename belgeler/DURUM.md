@@ -8,6 +8,7 @@ Yeni sohbette önce YALNIZ bu dosyayı oku. Diğerlerini sadece görev gerektiri
 - Klasör düzeni: ana sayfada yalnız index.html, README.md ve klasörler. Yeni sayfa sayfalar/, belge belgeler/, kod modülü js/ içine.
 - Kullanıcıda bilgisayar yok; yükleme adımları telefondan yapılabilecek şekilde yazılır.
 - Tek tek aşama: bir adım sun, telefon sonucunu bekle.
+- Her aşamadan önce konu derinlemesine araştırılır (ARASTIRMA.md).
 - Öneri: [~] sunuldu, kullanıcı telefonda "çalıştı" derse [x].
 
 ## Harita
@@ -15,6 +16,7 @@ Yeni sohbette önce YALNIZ bu dosyayı oku. Diğerlerini sadece görev gerektiri
 - sayfalar/iskelet.html: iskelet, poz, kemik boyu, burulma
 - belgeler/DURUM.md: bu dosya
 - belgeler/YOL.md: aşamalar ve teknik kararlar
+- belgeler/ARASTIRMA.md: aşama öncesi araştırma notları
 
 ## Görevler
 - [~] A1: düz gri model, parmakla Çek/İt/Yumuşat, geri al, UV, GLB, otomatik kayıt
