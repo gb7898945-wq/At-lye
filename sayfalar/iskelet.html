@@ -35,6 +35,7 @@ button.secili{background:#c8c8cc;color:#3a3a3c}
 import * as T from 'three';
 import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
 import {kasKur} from '../js/kas.js?v=2';
+import {omurgaKur} from '../js/omurga.js?v=1';
 const $=id=>document.getElementById(id), de=t=>$('durum').textContent=t;
 // ad, üst eklem, dinlenme konumu (metre), en fazla dönme (derece), kalınlık
 const E=[['Hips',null,[0,.98,0],180,.026],['Spine','Hips',[0,1.08,-.02],30,.024],['Spine1','Spine',[0,1.2,-.035],30,.022],['Spine2','Spine1',[0,1.32,-.035],30,.021],['Neck','Spine2',[0,1.47,-.02],35,.015],['Neck1','Neck',[0,1.525,-.01],30,.014],['Head','Neck1',[0,1.58,0],45,.013],['HeadTop','Head',[0,1.74,0],0,0]];
@@ -81,7 +82,7 @@ function V0(x,y,z){return new T.Vector3(x,y,z)}
 kamBak(V0(0,.9,0),V0(0,.2,3.4));
 sahne.add(new T.HemisphereLight(0xffffff,0x444444,2),B.Hips,new T.GridHelper(2,10,0x777777,0x555555));
 const mat=new T.MeshStandardMaterial({color:0xb4b2ac,roughness:1}),koyu=new T.MeshStandardMaterial({color:0x333333}),isaret=new T.MeshStandardMaterial({color:0x6f8794}),turuncu=new T.MeshStandardMaterial({color:0xff8a1e,emissive:0x5a2a00,roughness:.7});
-let parcalar=[];const donerler={};
+let parcalar=[],omurga;const donerler={};
 function parca(j,c,geo){const m=new T.Mesh(geo,mat);m.userData={j,c};B[j].add(m);parcalar.push(m);return m}
 const Y=new T.Vector3(0,1,0), V=(x,y,z)=>new T.Vector3(x,y,z);
 // Uçları genişleyen kemik gövdesi
@@ -89,15 +90,12 @@ function kemik(u,t){const q=[[0,0],[1.25,.02],[1.5,.07],[.75,.17],[.62,.45],[.66
  return new T.LatheGeometry(q.map(([r,h])=>new T.Vector2(r*t,h*u)),12)}
 const yay=(noktalar,k)=>new T.TubeGeometry(new T.CatmullRomCurve3(noktalar.map(p=>V(...p))),24,k,7);
 const oval=(r,x,y,z)=>new T.SphereGeometry(r,18,14).scale(x,y,z);
+omurga=omurgaKur(T,B,parca);
 function ciz(){for(const m of parcalar){m.removeFromParent();m.geometry.dispose()}parcalar=[];
  for(const [ad] of E){const {ust,k}=K[ad];if(!ust)continue;const v=B[ad].position,u=v.length(),yon=v.clone().normalize(),
    don=new T.Quaternion().setFromUnitVectors(Y,yon),t=K[ust].k;
   const ekle=(geo,ofset)=>{const m=parca(ust,ad,geo);m.quaternion.copy(don);if(ofset)m.position.copy(ofset);return m};
-  if(/^(Spine|Neck|Head$)/.test(ad)){const n=Math.max(2,Math.round(u/.028)); // omurlar
-   for(let i=0;i<n;i++){const o=v.clone().multiplyScalar((i+.5)/n);
-    parca(ust,ad,new T.CylinderGeometry(t,t*1.05,u/n*.72,14)).position.copy(o);
-    parca(ust,ad,new T.ConeGeometry(t*.35,t*2,8).rotateX(-1.9)).position.copy(o).add(V(0,-.004,-t*1.6));
-    parca(ust,ad,new T.CylinderGeometry(t*.18,t*.18,t*3.6,6).rotateZ(Math.PI/2)).position.copy(o).add(V(0,0,-t*.5))}}
+  if(/^(Spine|Neck|Head$)/.test(ad))continue; // omurlar: js/omurga.js
   else if(ad==='HeadTop')continue;
   else if(/ForeArm|Arm$|Leg$|Foot$/.test(ust)&&/(Hand|Foot|ForeArm|Leg)$/.test(ad)){
    if(ad.endsWith('ForeArm'))ekle(kemik(u,t));
@@ -124,10 +122,7 @@ function ciz(){for(const m of parcalar){m.removeFromParent();m.geometry.dispose(
  bas(oval(.009,.8,1.3,.6),0,.048,.09,koyu);
  bas(yay([[-.058,.062,.002],[-.046,.012,.022],[-.024,-.002,.072],[0,-.006,.084],[.024,-.002,.072],[.046,.012,.022],[.058,.062,.002]],.008),0,0,0);
  for(let i=-5;i<=5;i++)bas(new T.BoxGeometry(.006,.012,.005),i*.0066,.02,.082-i*i*.0009);
- // göğüs kafesi ve göğüs kemiği (Spine2'ye göre)
- for(let i=0;i<10;i++){const y=.12-i*.026,g=.07+Math.sin((i+1.5)/12*Math.PI)*.07;
-  for(const s of [-1,1])parca('Spine2','Neck',yay([[.012*s,y,-.012],[g*.8*s,y-.008,-.03],[g*s,y-.035,.03],[g*.7*s,y-.055,.09],[(i<7?.018:.055)*s,y-(i<7?.048:.035),i<7?.12:.105]],.0055))}
- parca('Spine2','Neck',new T.BoxGeometry(.03,.16,.011)).position.set(0,-.005,.12);
+ omurga.ciz(); // omurlar, kaburgalar, göğüs kemiği
  // leğen
  for(const s of [-1,1]){parca('Hips','Spine',oval(.068,.8,1,.22)).position.set(.07*s,.018,-.022);
   parca('Hips','Spine',yay([[.125*s,.035,-.01],[.105*s,-.02,.03],[.055*s,-.06,.05],[.006*s,-.065,.052]],.011));
@@ -500,5 +495,5 @@ const boyut=()=>{const w=alan.clientWidth,h=alan.clientHeight;r.setSize(w,h);kam
 addEventListener('resize',boyut);boyut();
 ciz();try{const s=localStorage.getItem('bilge-iskelet3');if(s)yukle(s)}catch(e){}
 const kas=kasKur(T,sahne,B,K);
-de('Hazır');r.setAnimationLoop(()=>{burul();halkaGuncelle();kas.guncelle();r.render(sahne,kam)});
+de('Hazır');r.setAnimationLoop(()=>{burul();omurga.guncelle();halkaGuncelle();kas.guncelle();r.render(sahne,kam)});
 </script></body></html>
