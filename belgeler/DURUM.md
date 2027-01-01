@@ -12,6 +12,7 @@ Telefonda çalışan 3B modelleme ve iskelet uygulaması. Tek HTML + three.js 0.
 ## Kurallar
 - Hedef telefon Samsung Galaxy A16; kullanıcı bölünmüş ekran da kullanıyor (görünen alan yaklaşık 384x408).
 - Claude ücretsiz plan: küçük adım, az token.
+- Tüm geliştirmelerde Göktürk dönemi (her dönemi) baz alınır.
 - Dosyalar tek tek verilir (ZIP yok), yükleme yeri ve bağlantısı yazılır (ana sayfa dahil).
 - Kullanıcıda bilgisayar yok; adımlar telefondan yapılacak şekilde yazılır.
 - Bir adım sun, telefon sonucunu bekle. Her aşamadan önce araştır.
@@ -26,21 +27,15 @@ Telefonda çalışan 3B modelleme ve iskelet uygulaması. Tek HTML + three.js 0.
 - js/kas.js: kas bağlantıları (başlangıç, ara nokta, bitiş)
 - belgeler/: DURUM.md, YOL.md, ARASTIRMA.md
 
-## Bu sohbette yapılanlar (hepsi iskelet.html)
-- [~] Parmak sürükleme ters gidiyordu (küçük kemikte "yakın tutuş" hesabı yönü ters veriyordu). Artık `surukle()` kemik ucunu ekranda parmağın yönüne götürüyor.
-- [~] Seçmeden doğrudan tutup sürükleme.
-- [~] Kamera tepetaklak olmuyor; iki parmaktan biri kalkınca savrulmuyor.
-- [~] El/ayaktan çekince tüm kol/bacak (IK): `uzuv()`. Dirsek/diz kendiliğinden bükülür.
-- [~] Çarpışma: `KAP` kapsülleri (gövde, baş, kol, el, bacak, ayak, parmak boğumları), `CIFT`, `gecme()`, `carpmadan()`. Temasta hareket durur.
-- [~] Kaydırıcılar altta çekmece: yukarı kaydır aç, aşağı kaydır kapat, dokun değiştir.
-
-Kullanıcı çekmeceli sürümü telefonda açtı (ekran görüntüsü) ve el kemiklerinin iç içe geçtiğini bildirdi. Parmak çarpışması bundan SONRA eklendi; telefonda henüz denenmedi. Hiçbir maddeye "çalıştı" denmedi.
+## Son yapılanlar (hepsi iskelet.html)
+- [x] Parmak sürükleme yönü, doğrudan tutup sürükleme, kamera, el/ayaktan IK, parmak çarpışması, alt çekmece (2027-01-01 "çalıştı").
+- [~] Sabitleme: el/ayak (ya da ön kol/baldır) seçilince sol üstte "📌 Sabitle"; mavi nokta sabit yeri gösterir. Sabit uzuv sürüklenirse nokta onunla taşınır.
+- [~] Kalçadan (leğen) sürükleyince beden taşınır; ayaklar ve sabit eller yerinde kalır. Yetişemezse hareket durur.
 
 ## Sıradaki iş
-1. Parmak çarpışmasının telefon sonucunu al (denemeden önce Sıfırla: eski kayıtlı poz iç içe olabilir).
-2. El/ayak sabitleme (pin) ve kalçadan tüm bedeni taşıma (ayaklar yerde kalsın).
-3. Seçili eklemde döndürme halkaları (içeri/dışarı sorunu).
-4. Poz kaydetme, hazır el pozları, kamera kilidi.
+1. Sabitleme ve kalçadan taşımanın telefon sonucunu al.
+2. Seçili eklemde döndürme halkaları (içeri/dışarı sorunu).
+3. Poz kaydetme, hazır el pozları, kamera kilidi.
 
 ## Bilinen eksikler
 - Kas-kas teması ve ezilme yok. Kas-kemik çarpışması yaklaşık.
@@ -48,6 +43,9 @@ Kullanıcı çekmeceli sürümü telefonda açtı (ekran görüntüsü) ve el ke
 - Kemik boyu ve Burulma modlarında çarpışma denetimi yok.
 - Telefonda hız ölçülmedi (çarpışma hesabı yavaşlatabilir).
 - Dirsek ve diz tek yönde bükülür (bilinçli).
+- Zemin çarpışması yok: diz veya parmak ucu yerin altına geçebilir.
+- Leğen sürükleyerek döndürülmez (çekmecedeki kaydırıcılarla döner).
+- Sabit noktalar kaydedilmez; sayfa yenilenince kalkar.
 - index.html (modelleme) bu sohbette test edilmedi.
 - K1 kas: parmak/ayak parmağı kasları, derin omuz kasları, pazının el çevirmesi eksik.
 
