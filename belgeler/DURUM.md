@@ -29,13 +29,14 @@ Telefonda çalışan 3B modelleme ve iskelet uygulaması. Tek HTML + three.js 0.
 
 ## Son yapılanlar (hepsi iskelet.html)
 - [x] Parmak sürükleme yönü, doğrudan tutup sürükleme, kamera, el/ayaktan IK, parmak çarpışması, alt çekmece (2027-01-01 "çalıştı").
-- [~] Sabitleme: her kemik, istenen sayıda. Dokun (ya da basılı tutup çoklu seç) > sol üstte "📌 Sabitle". Sabit kemik mavi. "Hepsini bırak" hepsini kaldırır. Sabit kemiği kendin sürüklersen yeni yeri sabitlenir.
-- [~] Kalçadan (leğen) sürükleyince beden taşınır; sabit kemikler yerinde kalır, sabiti olmayan bacağın ayağı yerde tutulur. Yetişemezse hareket durur.
+- [x] Sabitleme: her kemik, istenen sayıda. Dokun (ya da basılı tutup çoklu seç) > sol üstte "📌 Sabitle". Sabit kemik mavi. "Hepsini bırak" hepsini kaldırır. Sabit kemiği kendin sürüklersen yeni yeri sabitlenir.
+- [x] Kalçadan (leğen) sürükleyince beden taşınır; sabit kemikler yerinde kalır, sabiti olmayan bacağın ayağı yerde tutulur. Yetişemezse hareket durur.
+- [~] Döndürme halkaları: tek kemik seçiliyken eklemde halka çıkar (kırmızı, mavi: eğme; yeşil: kendi ekseninde). Dirsek, diz, parmakta tek halka. "◎ Halkalar" gizler.
 
 ## Sıradaki iş
-1. Sabitleme ve kalçadan taşımanın telefon sonucunu al.
-2. Seçili eklemde döndürme halkaları (içeri/dışarı sorunu).
-3. Poz kaydetme, hazır el pozları, kamera kilidi.
+1. Halkaların telefon sonucunu al.
+2. Poz kaydetme ve hazır pozlar (Göktürk dönemi: atlı okçu, diz çökerek yay germe gibi; önce araştır).
+3. Hazır el pozları (yay çekişi, kabza tutuşu), kamera kilidi.
 
 ## Bilinen eksikler
 - Kas-kas teması ve ezilme yok. Kas-kemik çarpışması yaklaşık.
