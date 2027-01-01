@@ -11,14 +11,19 @@ button{background:#48484b;color:#eae6da;border:1px solid #c8c8cc;border-radius:6
 button.secili{background:#c8c8cc;color:#3a3a3c}
 #kol{position:fixed;left:0;right:0;top:44px;background:#3a3a3cd9;padding:4px 12px 8px;display:grid;gap:6px}#kol[hidden]{display:none}#kol label{display:flex;gap:8px;align-items:center}#kol span{width:92px}#kol input{flex:1;height:28px;accent-color:#ff8a1e}
 #secAd{color:#ff8a1e}
+#kol{top:auto;bottom:0;background:#333336;border-top:1px solid #c8c8cc;border-radius:14px 14px 0 0;padding:0 12px;gap:0;z-index:5}
+#secAd{touch-action:none;cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+#secAd::before{content:'▲'}#kol.acik #secAd::before{content:'▼'}
+#icerik{display:none;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}#kol.acik #icerik{display:grid;gap:4px}
+#icerik button{padding:6px}body:has(#kol:not([hidden])){padding-bottom:48px}
 </style></head><body>
 <header><h1>İskelet</h1><a href="../index.html">Modelleme</a><span id="durum">Yükleniyor…</span></header>
 <div id="sahne"></div>
-<div id="kol" hidden><div id="secAd"></div>
+<div id="kol" hidden><div id="secAd" role="button"></div><div id="icerik">
 <label><span>Öne / arkaya</span><input type="range" min="-120" max="120" value="0" data-e="x"></label>
 <label><span>Yana</span><input type="range" min="-120" max="120" value="0" data-e="z"></label>
 <label><span>Çevir</span><input type="range" min="-120" max="120" value="0" data-e="c"></label>
-<button id="birak">Seçimi bırak</button></div>
+<button id="birak">Seçimi bırak</button></div></div>
 <div class="sira" id="bak"><button data-b="">Tüm</button><button data-b="Head">Baş</button><button data-b="LeftHand">El</button><button data-b="LeftFoot">Ayak</button></div>
 <div class="sira" id="modlar"><button data-m="poz" class="secili">Poz ver</button><button data-m="boy">Kemik boyu</button><button data-m="burul">Burulma</button><button data-m="don">Yalnız kamera</button></div>
 <div class="sira"><button id="sim" class="secili">Simetri: açık</button><button id="geri">Geri al</button><button id="sifirla">Sıfırla</button><button id="glb">GLB indir</button></div>
@@ -292,6 +297,11 @@ for(const g of $('kol').querySelectorAll('input')){
    dondur(s,eksen,aci*k/n)}})};
  g.onchange=()=>{g.value=0;kayan=null;kaydet()}}
 $('birak').onclick=temizle;
+// Çekmece: yukarı kaydır = aç, aşağı kaydır = kapat, dokun = değiştir
+let cekY=null;
+$('secAd').addEventListener('pointerdown',e=>{cekY=e.clientY;e.target.setPointerCapture(e.pointerId)});
+$('secAd').addEventListener('pointerup',e=>{if(cekY===null)return;const d=e.clientY-cekY;cekY=null;$('kol').classList.toggle('acik',Math.abs(d)<12?!$('kol').classList.contains('acik'):d<0)});
+$('secAd').addEventListener('pointercancel',()=>cekY=null);
 
 for(const b of $('bak').children)b.onclick=()=>{const a=b.dataset.b;sahne.updateMatrixWorld();
  const h=a?dunya(a):V0(0,.9,0);
