@@ -42,6 +42,7 @@ import {kafaKur} from '../js/kafa.js?v=1';
 import {uclarKur} from '../js/uclar.js?v=1';
 import {gorunumKur} from '../js/gorunum.js?v=1';
 import {elKur} from '../js/el.js?v=1';
+import {ayakKur} from '../js/ayak.js?v=1';
 const $=id=>document.getElementById(id), de=t=>$('durum').textContent=t;
 // ad, üst eklem, dinlenme konumu (metre), en fazla dönme (derece), kalınlık
 const E=[['Hips',null,[0,.98,0],180,.026],['Spine','Hips',[0,1.08,-.02],30,.024],['Spine1','Spine',[0,1.2,-.035],30,.022],['Spine2','Spine1',[0,1.32,-.035],30,.021],['Neck','Spine2',[0,1.47,-.02],35,.015],['Neck1','Neck',[0,1.525,-.01],30,.014],['Head','Neck1',[0,1.58,0],45,.013],['HeadTop','Head',[0,1.74,0],0,0]];
@@ -88,7 +89,7 @@ function V0(x,y,z){return new T.Vector3(x,y,z)}
 kamBak(V0(0,.9,0),V0(0,.2,3.4));
 sahne.add(new T.HemisphereLight(0xfff6e8,0x4a3f35,1.6),B.Hips,new T.GridHelper(2,10,0x777777,0x555555));
 const mat=new T.MeshStandardMaterial({color:0xb4b2ac,roughness:1}),koyu=new T.MeshStandardMaterial({color:0x333333}),isaret=new T.MeshStandardMaterial({color:0x6f8794}),turuncu=new T.MeshStandardMaterial({color:0xff8a1e,emissive:0x5a2a00,roughness:.7});
-const gorunum=gorunumKur(T,sahne,mat),el=elKur(T,parca);
+const gorunum=gorunumKur(T,sahne,mat),el=elKur(T,parca),ayak=ayakKur(T,B,parca);
 let parcalar=[],omurga,omuz,kalca,kafa,uclar;const donerler={};
 function parca(j,c,geo){const m=new T.Mesh(geo,mat);m.userData={j,c};B[j].add(m);parcalar.push(m);return m}
 const Y=new T.Vector3(0,1,0), V=(x,y,z)=>new T.Vector3(x,y,z);
@@ -112,9 +113,9 @@ function ciz(){for(const m of parcalar){m.removeFromParent();m.geometry.dispose(
    else if(ad.endsWith('Foot')){ekle(uclar.kemikUc('tibia',yan,v),V(-.006*yan,0,0));ekle(uclar.kemikUc('fibula',yan,v),V(.024*yan,0,-.012))}
    else{const s=Math.sign(K[ad].p.x);ekle(kemik(u,t));parca(ust,ad,oval(.024,1,1,1)).position.set(-.012*s,-.01,0)}}
   else if(ust.endsWith('Shoulder'))continue; // köprücük ve kürek: js/omuz.js
+  else if(ad.includes('Toe')){const g=ayak.kemik(ust,ad,v);if(g)ekle(g)}
   else if(ust.includes('Hand')){const g=el.kemik(ust,ad,v);if(g)ekle(g)}
-  else ekle(kemik(u,ad.endsWith('UpLeg')||ad.endsWith('Shoulder')?.008:K[ad].k||t*.6));
-  if(ad.endsWith('Foot'))parca(ad,ad,oval(.025,.85,.9,1.7)).position.set(0,-.045,-.012);}
+  else ekle(kemik(u,ad.endsWith('UpLeg')||ad.endsWith('Shoulder')?.008:K[ad].k||t*.6));}
  // burulma kemiği işaretleri: halka ve çıkıntı, kemikle birlikte döner
  for(const t of burulma){const don=new T.Quaternion().setFromUnitVectors(Y,eksenOf(t.kaynak));
   for(const geo of [new T.TorusGeometry(.024,.004,6,20).rotateX(Math.PI/2),new T.BoxGeometry(.008,.014,.018).translate(0,0,.032)]){
@@ -126,6 +127,7 @@ function ciz(){for(const m of parcalar){m.removeFromParent();m.geometry.dispose(
  kalca.ciz();
  uclar.ciz(); // diz kapağı
  el.ciz(); // bilek kemikleri
+ ayak.ciz(); // tarsal ve tarak kemikleri
  parcalar=gorunum.uygula(parcalar,new Set(Object.values(donerler)));
  boya()}
 
