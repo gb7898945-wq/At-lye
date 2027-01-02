@@ -98,9 +98,9 @@ Modelde görülen eksikler (koddan)
 - Kürek ön yüzü çukur, diken üstü/altı çukurlar: https://teachmeanatomy.info/upper-limb/bones/scapula/
 - Kol kalkarken kürek yukarı döner, geriye eğilir, dışa döner; köprücük yükselir, geri çekilir, döner: https://Www.physio-Pedia.com/Scapula
 - El ve ayak kemik listesi: https://www.statpearls.com/point-of-care/17785
-- El kemiği boyları: https://pmc.ncbi.nlm.nih.gov/articles/PMC10837299 (tablo henüz okunmadı)
+- El kemiği boyları: https://pmc.ncbi.nlm.nih.gov/articles/PMC10837299 (erkek tarak: 2. 73, 3. 70, 4. 63, 5. 58 mm)
 
-Önerilen sıra (onay bekliyor)
+Sıra (onaylandı; bitince tekrar kontrol)
 1. El: 8 bilek kemiği, ayrı biçimli tarak ve parmak kemikleri
 2. Ayak: 7 tarak kemiği, kemerler, eksik parmak kemikleri
 3. Omurga: omur biçimleri, diskler, atlas/eksen

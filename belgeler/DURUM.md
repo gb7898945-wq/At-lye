@@ -34,6 +34,7 @@ Ana hedef görünüş değil, hareket gerçekçiliği.
 - js/omurga.js: 24 omur, 12 çift kaburga, göğüs kemiği; kemik dönmesini eğri boyunca paylaşır (kaburga ucu göğüs kemiğini izler)
 - js/uclar.js: üst kol, ulna, radius, kaval, baldır kemiği ve diz kapağı (diz bükümünün yarısını izler)
 - js/gorunum.js: fildişi renk, girinti gölgesi, güneş ışığı, parça birleştirme
+- js/el.js: bilek, tarak ve parmak kemikleri
 - belgeler/: DURUM.md, YOL.md, ARASTIRMA.md
 
 ## iskelet.html kod haritası (aramak için)
@@ -62,7 +63,10 @@ Ana hedef görünüş değil, hareket gerçekçiliği.
 - [x] Çoklu seçimde döndürme halkaları: en üstteki eklemde durur, açı seçili her kemiğe uygulanır.
 
 ## Sıradaki iş
-KARAR (2027-01-02): deri durdu. Önce iskelet yeniden yapılacak; sıra önerisi ARASTIRMA.md "İskelet yeniden inceleme" (onay bekliyor).
+KARAR (2027-01-02): deri durdu. Önce iskelet yeniden yapılacak; sıra önerisi ARASTIRMA.md "İskelet yeniden inceleme" (ONAYLANDI).
+1. [~] El (onay bekliyor) 2. [ ] Ayak 3. [ ] Omurga 4. [ ] Kürek ve omuz 5. [ ] Göğüs, kol, bacak
+6. [ ] Hepsi bitince yanlış ve eksiklere yeniden bakılacak.
+Not: elde tarak kemikleri kısa (~5 cm; gerçekte ~7 cm). Parmak eklemleri kayıtlı pozlar bozulmasın diye taşınmadı.
 Kullanıcı kararı: deriden (H3) önce iskelet görünümü ve sistemi. Ayrıntı: ARASTIRMA.md "İskelet".
 1. [x] İ1 Omurga ve göğüs: 24 omur, 12 çift kaburga.
 2. [x] İ2 Omuz kuşağı: ayrı kürek, kol 30 dereceyi geçince kendiliğinden döner.
