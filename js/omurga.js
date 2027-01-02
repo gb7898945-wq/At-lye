@@ -1,7 +1,9 @@
 // Omurga ve göğüs kafesi: 24 omur (5 bel, 12 sırt, 7 boyun), 12 çift kaburga, göğüs kemiği.
 // Ana kemikler değişmez; omurlar onların dönmesini yumuşak bir eğri boyunca paylaşır.
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {omurAraclari} from './omur.js?v=1';
 export function omurgaKur(T,B,parca){
+ const {omur,olcu,govde}=omurAraclari(T);
  const ZINCIR=['Hips','Spine','Spine1','Spine2','Neck','Neck1','Head'],
   Y0=[.98,1.08,1.2,1.32,1.47,1.525,1.58], Z0=[0,-.02,-.035,-.035,-.02,-.01,0];
  const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z), Q=()=>new T.Quaternion();
@@ -12,7 +14,7 @@ export function omurgaKur(T,B,parca){
  for(let i=0;i<12;i++)yukseklik.push(1.168+i*.0261);
  for(let i=0;i<7;i++)yukseklik.push(1.478+i*.0147);
  const yer=y=>{let i=0;while(i<5&&y>=Y0[i+1])i++;return[i,(y-Y0[i])/(Y0[i+1]-Y0[i])]};
- let omurlar=[],kaburgalar=[],gogus=null,iz='';
+ let omurlar=[],kaburgalar=[],diskler=[],gogus=null,iz='';
  const a=V(),b=V(),m1=V(),m2=V(),q=Q();
  // eğri üzerinde konum (Hermite) ve yön (komşu kemikler arasında karışım)
  function cerceve(i,f,p,d){
@@ -29,9 +31,19 @@ export function omurgaKur(T,B,parca){
   q.copy(D[o.i]).invert();o.g.position.copy(o.p).sub(P[o.i]).applyQuaternion(q);o.g.quaternion.multiplyQuaternions(q,o.d)}
  function guncelle(){
   if(!omurlar.length)return;
+  // disk tonu: görünüm köşe rengini verdikten sonra bir kez koyulaştır
+  for(const k of diskler){const c=k.geo.attributes.color;if(c&&!k.boyandi){k.boyandi=true;
+   for(let n=0;n<c.count;n++)c.setXYZ(n,c.getX(n)*.62,c.getY(n)*.68,c.getZ(n)*.74);c.needsUpdate=true}}
   oku();const yeni=ZINCIR.map((_,i)=>[...P[i].toArray(),...D[i].toArray()].map(v=>v.toFixed(5))).join();
   if(yeni===iz)return;iz=yeni;
   omurlar.forEach(yerlestir);yerlestir(gogus);
+  // diskler: alt yüzü alttaki, üst yüzü üstteki omuru izler
+  for(const k of diskler){const o=k.o,u=k.u,pos=k.geo.attributes.position,ters=q.copy(o.d).invert();
+   for(let n=0;n<pos.count;n++){
+    a.copy(k.ilk[n]).applyQuaternion(o.d).add(o.p);
+    b.copy(k.ilk[n]).add(o.dur).sub(u.dur).applyQuaternion(u.d).add(u.p);
+    a.lerp(b,k.w[n]).sub(o.p).applyQuaternion(ters);pos.setXYZ(n,a.x,a.y,a.z)}
+   pos.needsUpdate=true;k.geo.computeVertexNormals();k.geo.computeBoundingSphere()}
   for(const k of kaburgalar){const o=k.o,s=gogus,pos=k.geo.attributes.position,ters=q.copy(o.d).invert();
    for(let n=0;n<pos.count;n++){
     a.copy(k.ilk[n]).sub(o.dur).applyQuaternion(o.d).add(o.p);
@@ -44,15 +56,21 @@ export function omurgaKur(T,B,parca){
  const ekle=(o,j,c,geo)=>{const m=parca(j,c,geo);o.g.add(m);return m};
  function ciz(){
   for(const o of omurlar)o.g.removeFromParent();if(gogus)gogus.g.removeFromParent();
-  omurlar=[];kaburgalar=[];iz='';
+  omurlar=[];kaburgalar=[];diskler=[];iz='';
   // dinlenme eğrisi (kemik boyu değişse de şekiller sabit ölçüden kurulur)
   Y0.forEach((y,i)=>{P[i].set(0,y,Z0[i]);D[i].identity()});
   yukseklik.forEach((y,n)=>{const o=grup(y,V());cerceve(o.i,o.f,o.dur,o.d);omurlar.push(o);
-   const bel=n<5,boyun=n>=17,t=bel?.027-n*.0012:boyun?.0125:.021-(n-5)*.0004,h=bel?.024:boyun?.0105:.019;
-   const cikinti=new T.ConeGeometry(t*.32,t*(boyun?1.5:2.1),8).rotateX(bel?-1.6:boyun?-1.8:-2.35).translate(0,bel?0:-t*.4,-t*1.55);
-   const yan=new T.CylinderGeometry(t*.17,t*.17,t*(bel?4:3.3),6).rotateZ(Math.PI/2).translate(0,0,-t*.55);
-   const govde=new T.CylinderGeometry(t,t*1.06,h,14).scale(1,1,.85);
-   ekle(o,o.j,o.c,mergeGeometries([govde,cikinti,yan]))});
+   ekle(o,o.j,o.c,omur(n))});
+  // diskler: L5 altı (sakrum) ile C2-C3 arası; atlas-eksen arasında disk yok
+  for(let n=0;n<22;n++){const o=omurlar[n],u=omurlar[n+1],{t,h}=olcu(n),
+    ara=o.dur.distanceTo(u.dur),bosluk=ara-(h+olcu(n+1).h)/2,geo=govde(t*.97,bosluk+.0012,1.04),
+    pos=geo.attributes.position,ilk=[],w=[];
+   const ust=V(0,1,0).applyQuaternion(o.d);
+   for(let m=0;m<pos.count;m++){const p=V().fromBufferAttribute(pos,m);
+    w.push(T.MathUtils.clamp(p.y/(bosluk+.0012)+.5,0,1));
+    p.applyQuaternion(o.d).addScaledVector(ust,h/2+bosluk/2);ilk.push(p)}
+   const dg=new T.Group();o.g.add(dg); // ayrı grup: kemikle birleştirilmesin
+   dg.add(parca(o.j,o.c,geo));diskler.push({o,u,geo,ilk,w})}
   // göğüs kemiği: 5. sırt omurunun (T5) çerçevesini izler
   const t5=omurlar[5+12-5];gogus=grup(yukseklik[5+12-5],t5.dur.clone());
   const gk=(w,h,y,z)=>ekle(gogus,'Spine2','Neck',new T.BoxGeometry(w,h,.011)).position.set(0,y,z).sub(gogus.dur);
