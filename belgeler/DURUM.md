@@ -26,6 +26,7 @@ Ana hedef görünüş değil, hareket gerçekçiliği.
 - index.html: modelleme (son sohbetlerde test edilmedi)
 - sayfalar/iskelet.html: iskelet ve tüm poz araçları
 - js/kas.js: kas bağlantıları (başlangıç, ara nokta, bitiş)
+- js/kalca.js: leğen ve uyluk kemiği (mesafe alanı + yüzey ağı, açılışta bir kez üretilir)
 - js/omuz.js: kürek, köprücük, üst kol başı; kürek dönmesi yalnız görünüş ve kas ucu (pozları değiştirmez)
 - js/omurga.js: 24 omur, 12 çift kaburga, göğüs kemiği; kemik dönmesini eğri boyunca paylaşır (kaburga ucu göğüs kemiğini izler)
 - belgeler/: DURUM.md, YOL.md, ARASTIRMA.md
@@ -59,9 +60,9 @@ Ana hedef görünüş değil, hareket gerçekçiliği.
 Kullanıcı kararı: deriden (H3) önce iskelet görünümü ve sistemi. Ayrıntı: ARASTIRMA.md "İskelet".
 1. [x] İ1 Omurga ve göğüs: 24 omur, 12 çift kaburga.
 2. [~] İ2 Omuz kuşağı: ayrı kürek, kol 30 dereceyi geçince kendiliğinden döner. Sahte telefonda denendi, TELEFON SONUCU BEKLENİYOR.
-3. İ3 Kemik biçimleri, sırayla: a) leğen + uyluk başı/boynu, b) kafatası, c) diğer kemik uçları + diz kapağı
+3. İ3 Kemik biçimleri, sırayla: a) [~] leğen + uyluk (sahte telefonda denendi, TELEFON SONUCU BEKLENİYOR), b) kafatası, c) diğer kemik uçları + diz kapağı
 4. İ4 Görünüm ve hız: fildişi renk, girinti gölgesi, ışık, geometri birleştirme
-4b. İ5 Gerçekçi hareket sınırları (gövde ve boyun); hazır pozlar yeniden denenecek
+4b. İ5 Gerçekçi hareket sınırları + hazır pozlar: ASKIDA (kullanıcı talimat verene kadar dokunulmaz)
 5. Sonra H3 deri bağlama; el pozları (zihgir, yay kabzası, kadeh) ve kamera kilidi ertelendi.
 - H3 için: jeodezik voksel ağırlık; önce LBS + burulma kemikleri ölç, yetmezse DQS. MakeHuman iptal.
 - H2 notu: ArmTwist/ForeArmTwist burulmanın yarısını taşır; H3'te deri ağırlıkları bunlara verilecek.
