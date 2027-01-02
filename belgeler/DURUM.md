@@ -65,6 +65,7 @@ Ana hedef görünüş değil, hareket gerçekçiliği.
 - [x] Çoklu seçimde döndürme halkaları: en üstteki eklemde durur, açı seçili her kemiğe uygulanır.
 
 ## Sıradaki iş
+KARAR (2027-01-02, öğleden sonra): iskelet bekliyor, sıra KAS SİSTEMİ. Araştırma ve sıra: ARASTIRMA.md "K2 kas sistemi" (onay bekliyor).
 KARAR (2027-01-02): deri durdu. Önce iskelet yeniden yapılacak; sıra önerisi ARASTIRMA.md "İskelet yeniden inceleme" (ONAYLANDI).
 1. [x] El 2. [x] Ayak 3. [x] Omurga 4. [x] Kürek ve omuz 5. [x] Göğüs, kol, bacak
 6. [~] Yeniden inceleme, sırayla: a) [~] diz bükülünce diz kapağı boşta kalıyordu (düzeltildi, onay bekliyor)

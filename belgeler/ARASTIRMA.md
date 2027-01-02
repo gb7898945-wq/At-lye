@@ -106,3 +106,27 @@ Sıra (onaylandı; bitince tekrar kontrol)
 3. Omurga: omur biçimleri, diskler, atlas/eksen
 4. Kürek + köprücük + üst kol başı, kayma hareketi
 5. Göğüs kafesi, sonra kol ve bacak gövde eğrileri
+
+## K2 kas sistemi araştırması (2027-01-02)
+Mevcut durum (koddan ve ölçümden)
+- js/kas.js: 35 kas, iki yanda 70 yol; ara noktalı çizgi, iğ biçimi boru, hacim için 1/√oran kalınlaşma, kapsül itme.
+- Sol taraf 70 uçtan 24'ü en yakın kemik köşesine 8 mm'den uzak (kaba ölçüm; karın gibi kirişle bağlananlar doğal olabilir). En büyükler: dış yan karın 43, iliopsoas 24, SCM 21, karın düz 20, omurga doğrultucu 19, trapez üst 18 mm.
+- Eksik: ön dişli (serratus), eşkenar (romboid), kürek kaldırıcı, döndürücü manşet (4), parmak ve başparmak kasları.
+
+Bulgular
+- Kas yolu: sabit nokta + belli açıda devreye giren ara nokta + eklemle kayan nokta + sarma yüzeyi (küre, silindir, elipsoit): https://opensimconfluence.atlassian.net/wiki/spaces/OpenSim/pages/53090145
+- Lif boyu, tüylülük açısı, kesit alanı (bacak, 21 kadavra): https://pmc.ncbi.nlm.nih.gov/articles/PMC2650051
+- Bacak modeli verisi: https://pmc.ncbi.nlm.nih.gov/articles/PMC2903973
+- Biçim: çizgi üzerinde hafif PBD + örtük yüzey, hacim korunur, kas-kemik ve kas-kas teması: https://users.cs.utah.edu/~ladislav/roussellet18dynamic/roussellet18dynamic.pdf
+- Hacim PBD kas (film için; telefonda ağır, kullanılmayacak): https://diglib.eg.org/handle/10.2312/ceig20181146
+- Okçulukta çekiş kolunda pazı, yay kolunda yan deltoid ve arka kol daha etkin: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10426064/
+- Usta okçuda çekiş tarafında alt trapez küreği sabitler: https://doi.org/10.23736/s0022-4707.17.07826-4
+- Başparmak çekişi (zihgir) için kas ölçümü bu aramada bulunmadı.
+
+Önerilen sıra (onay bekliyor)
+1. Uçları yeni kemik biçimlerine oturtmak
+2. Sarma yüzeyleri: omuz, dirsek, kalça, diz
+3. Eksik kaslar (önce okçuluk: ön dişli, romboid, manşet)
+4. Biçim: kiriş ve kas karnı ayrı, geniş kas yelpaze, yassı kesit
+5. Kas-kas teması (telefon hızı ölçülerek)
+
