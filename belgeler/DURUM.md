@@ -7,6 +7,7 @@ Ana hedef görünüş değil, hareket gerçekçiliği.
 - Depo: https://github.com/gb7898945-wq/At-lye
 - Modelleme: https://gb7898945-wq.github.io/At-lye/
 - İskelet: https://gb7898945-wq.github.io/At-lye/sayfalar/iskelet.html
+- Yükleme (js): https://github.com/gb7898945-wq/At-lye/upload/main/js
 - Yükleme (sayfalar): https://github.com/gb7898945-wq/At-lye/upload/main/sayfalar
 - Yükleme (belgeler): https://github.com/gb7898945-wq/At-lye/upload/main/belgeler
 
@@ -14,7 +15,7 @@ Ana hedef görünüş değil, hareket gerçekçiliği.
 - Tüm geliştirmelerde Göktürk dönemi (her dönemi) baz alınır.
 - Hedef telefon Samsung Galaxy A16; bölünmüş ekran da kullanılıyor (yaklaşık 384x408).
 - Ücretsiz plan: küçük adım, az token, gereksiz dosya açma.
-- Dosyalar tek tek verilir (ZIP yok); yükleme yeri ve bağlantısı yazılır.
+- Dosyalar tek tek verilir (ZIP yok); yükleme yeri ve tıklanır klasör bağlantısı (ana sayfa dahil) ve atölye bağlantısı her teslimde yazılır.
 - Kullanıcıda bilgisayar yok; adımlar telefondan yapılacak şekilde yazılır.
 - Bir adım sun, telefon sonucunu bekle. Her aşamadan önce araştır.
 - [~] sunuldu; kullanıcı "çalıştı / tamam" derse [x].
@@ -31,6 +32,7 @@ Ana hedef görünüş değil, hareket gerçekçiliği.
 - js/kalca.js: leğen ve uyluk kemiği (mesafe alanı + yüzey ağı, açılışta bir kez üretilir)
 - js/omuz.js: kürek, köprücük, üst kol başı; kürek dönmesi yalnız görünüş ve kas ucu (pozları değiştirmez)
 - js/omurga.js: 24 omur, 12 çift kaburga, göğüs kemiği; kemik dönmesini eğri boyunca paylaşır (kaburga ucu göğüs kemiğini izler)
+- js/uclar.js: üst kol, ulna, radius, kaval, baldır kemiği ve diz kapağı (diz bükümünün yarısını izler)
 - belgeler/: DURUM.md, YOL.md, ARASTIRMA.md
 
 ## iskelet.html kod haritası (aramak için)
@@ -62,7 +64,7 @@ Ana hedef görünüş değil, hareket gerçekçiliği.
 Kullanıcı kararı: deriden (H3) önce iskelet görünümü ve sistemi. Ayrıntı: ARASTIRMA.md "İskelet".
 1. [x] İ1 Omurga ve göğüs: 24 omur, 12 çift kaburga.
 2. [x] İ2 Omuz kuşağı: ayrı kürek, kol 30 dereceyi geçince kendiliğinden döner.
-3. İ3 Kemik biçimleri, sırayla: a) [x] leğen + uyluk, b) [~] kafatası (sahte telefonda denendi, TELEFON SONUCU BEKLENİYOR), c) diğer kemik uçları + diz kapağı
+3. İ3 Kemik biçimleri, sırayla: a) [x] leğen + uyluk, b) [x] kafatası, c) [~] diğer kemik uçları + diz kapağı (onay bekliyor)
 4. İ4 Görünüm ve hız: fildişi renk, girinti gölgesi, ışık, geometri birleştirme
 4b. İ5 Gerçekçi hareket sınırları + hazır pozlar: ASKIDA (kullanıcı talimat verene kadar dokunulmaz)
 5. Sonra H3 deri bağlama; el pozları (zihgir, yay kabzası, kadeh) ve kamera kilidi ertelendi.
