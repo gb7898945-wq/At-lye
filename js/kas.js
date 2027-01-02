@@ -158,10 +158,12 @@ export function kasKur(T,sahne,B,K,kurekte){
  const dis=V(0,0,0),onceki=V(0,0,0);
  // yassı kasın kalınlık yönü: en yakın kemikten dışarı
  function disYon(p){let en=1e9;for(const c of kapsuller){const u=uzaklik(p,c.wa,c.wu)-c.r;if(u<en){en=u;dis.subVectors(p,yakin)}}return dis}
- function ciz(k,sisme){const o=k.ornek,n=o.length;
+ function yolKur(k){const o=k.ornek,n=o.length;
   o.forEach((q,i)=>{const s=Math.min(k.noktalar.length-2,Math.floor(i/ADIM));q.p.lerpVectors(k.noktalar[s].yer,k.noktalar[s+1].yer,i/ADIM-s)});
   for(let i=1;i<n-1;i++){it(o[i]);sar(k,o[i],i)}
   for(let g=0;g<2;g++)for(let i=1;i<n-1;i++){o[i].p.lerp(ab.addVectors(o[i-1].p,o[i+1].p).multiplyScalar(.5),.5);it(o[i]);sar(k,o[i],i)}
+ }
+ function ciz(k,sisme){const o=k.ornek,n=o.length;
   const dizi=k.ag.geometry.attributes.position.array,renk=k.ag.geometry.attributes.color.array;n1.set(1,0,0);let w=0,yol=0,top=0;
   for(let i=1;i<n;i++)top+=o[i].p.distanceTo(o[i-1].p);
   const[bas,son]=k.karin,en=Math.sqrt(k.yassi);
@@ -177,6 +179,22 @@ export function kasKur(T,sahne,B,K,kurekte){
     dizi[w++]=p.x+n1.x*x+n2.x*y;dizi[w++]=p.y+n1.y*x+n2.y*y;dizi[w++]=p.z+n1.z*x+n2.z*y}}
   k.ag.geometry.attributes.color.needsUpdate=true;
   k.ag.geometry.attributes.position.needsUpdate=true;k.ag.geometry.computeVertexNormals()}
+ // kas-kas teması: iki kas, dinlenmedeki yakınlığından fazla iç içe giremez
+ const HUCRE=.045,anahtar=(x,y,z)=>((x+64)*128+y+64)*128+z+64;
+ function temas(){const izgara=new Map(),hepsi=[];
+  kaslar.forEach((k,m)=>{const n=k.ornek.length,[bas,son]=k.karin;
+   for(let i=2;i<n-2;i++){const o=k.ornek[i],t=(i/(n-1)-bas)/(son-bas);
+    o.m=m;o.i=i;o.y=k.r*(t>0&&t<1?Math.max(.22,Math.sin(Math.PI*t)):.22)*.8/Math.sqrt(k.yassi);
+    o.it=o.it||V(0,0,0);o.it.set(0,0,0);o.say=0;hepsi.push(o);
+    const a=anahtar(Math.floor(o.p.x/HUCRE),Math.floor(o.p.y/HUCRE),Math.floor(o.p.z/HUCRE)),l=izgara.get(a);l?l.push(o):izgara.set(a,[o])}});
+  for(const o of hepsi){const x=Math.floor(o.p.x/HUCRE),y=Math.floor(o.p.y/HUCRE),z=Math.floor(o.p.z/HUCRE);
+   for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(let c=-1;c<2;c++){const l=izgara.get(anahtar(x+a,y+b,z+c));if(l)for(const q of l){
+     if(q.m<=o.m)continue;const r=o.y+q.y,dx=o.p.x-q.p.x,dy=o.p.y-q.p.y,dz=o.p.z-q.p.z,d2=dx*dx+dy*dy+dz*dz;
+     if(d2>=r*r||d2<1e-10)continue;const d=Math.sqrt(d2),hedef=Math.min(r,o.din.distanceTo(q.din)*.9);if(d>=hedef)continue;
+     const s=(hedef-d)/d*.5;o.it.x+=dx*s;o.it.y+=dy*s;o.it.z+=dz*s;q.it.x-=dx*s;q.it.y-=dy*s;q.it.z-=dz*s;o.say++;q.say++}}}
+  // kemik her zaman önceliklidir
+  for(const o of hepsi)if(o.say){o.p.addScaledVector(o.it,1/o.say);it(o);sar(kaslar[o.m],o,o.i)}
+ }
  let boyIz=NaN;
  function guncelle(){
   const secili=sec.value===''?null:KASLAR[sec.value].ad;
@@ -200,8 +218,9 @@ export function kasKur(T,sahne,B,K,kurekte){
   if(!(Math.abs(yeniBoy-boyIz)<1e-6)){boyIz=yeniBoy;sinirHesapla()}
   for(const c of kapsuller){c.wa.copy(c.a).applyMatrix4(c.b.matrixWorld);c.wu.copy(c.uc?c.uc.position:c.u).applyMatrix4(c.b.matrixWorld)}
   kafes.copy(B.Spine2.matrixWorld).invert();
+  for(const k of kaslar){for(const w of k.sarma)sarmaKur(w);yolKur(k)}
+  temas();temas();
   for(const k of kaslar){
-   for(const w of k.sarma)sarmaKur(w);
    const sisme=Math.min(1.35,Math.max(.75,1/Math.sqrt(k.oran))); // hacim korunur: kısalan kalınlaşır
    k.mat.color.copy(notr).lerp(k.oran<1?kisa:uzun,Math.min(1,Math.abs(k.oran-1)*6));
    k.mat.opacity=!secili||secili===k.ad?.85:.08;
