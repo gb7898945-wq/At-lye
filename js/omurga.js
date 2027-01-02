@@ -31,6 +31,9 @@ export function omurgaKur(T,B,parca){
   q.copy(D[o.i]).invert();o.g.position.copy(o.p).sub(P[o.i]).applyQuaternion(q);o.g.quaternion.multiplyQuaternions(q,o.d)}
  function guncelle(){
   if(!omurlar.length)return;
+  // kıkırdak tonu (kaburga uçları)
+  for(const k of kaburgalar){const c=k.geo.attributes.color,uv=k.geo.attributes.uv;if(k.kikirdak&&c&&uv&&!k.boyandi){k.boyandi=true;
+   for(let n=0;n<c.count;n++)if(uv.getX(n)>.8)c.setXYZ(n,c.getX(n)*.74,c.getY(n)*.82,c.getZ(n)*.9);c.needsUpdate=true}}
   // disk tonu: görünüm köşe rengini verdikten sonra bir kez koyulaştır
   for(const k of diskler){const c=k.geo.attributes.color;if(c&&!k.boyandi){k.boyandi=true;
    for(let n=0;n<c.count;n++)c.setXYZ(n,c.getX(n)*.62,c.getY(n)*.68,c.getZ(n)*.74);c.needsUpdate=true}}
@@ -73,20 +76,36 @@ export function omurgaKur(T,B,parca){
    dg.add(parca(o.j,o.c,geo));diskler.push({o,u,geo,ilk,w})}
   // göğüs kemiği: 5. sırt omurunun (T5) çerçevesini izler
   const t5=omurlar[5+12-5];gogus=grup(yukseklik[5+12-5],t5.dur.clone());
-  const gk=(w,h,y,z)=>ekle(gogus,'Spine2','Neck',new T.BoxGeometry(w,h,.011)).position.set(0,y,z).sub(gogus.dur);
-  gk(.046,.042,1.384,.082);gk(.028,.112,1.306,.088);gk(.012,.03,1.233,.088);
+  // sap, gövde ve hançer çıkıntı; sapın üstü geriye yatar, köprücükler buraya oturur
+  const derin=y=>y>1.4?.079-(y-1.4)*.8:y>1.36?.086-(y-1.36)*.175:.086+(1.36-y)*.036;
+  const parcaKemik=(yari,kalin)=>{ // yari: [y, yarı genişlik] listesi, üstten alta
+   const sekil=new T.Shape([...yari.map(([y,w])=>new T.Vector2(w,y)),...yari.slice().reverse().map(([y,w])=>new T.Vector2(-w,y))]);
+   const geo=new T.ExtrudeGeometry(sekil,{depth:kalin,steps:1,bevelSize:.0025,bevelThickness:.0025,bevelSegments:3}),pos=geo.attributes.position;
+   for(let i=0;i<pos.count;i++)pos.setZ(i,pos.getZ(i)-kalin/2+derin(pos.getY(i)));
+   geo.computeVertexNormals();ekle(gogus,'Spine2','Neck',geo.translate(-gogus.dur.x,-gogus.dur.y,-gogus.dur.z))};
+  parcaKemik([[1.423,.012],[1.428,.027],[1.408,.029],[1.392,.018],[1.366,.014]],.007);      // sap
+  parcaKemik([[1.362,.0135],[1.345,.0115],[1.32,.0145],[1.298,.013],[1.27,.018],[1.252,.012]],.006); // gövde
+  parcaKemik([[1.247,.006],[1.232,.0045],[1.218,.002]],.003);                               // hançer
   // kaburgalar: 1 (üstte) - 12 (altta)
-  const GEN=[.046,.068,.084,.096,.105,.112,.116,.117,.114,.104,.084,.064];
+  const onceki={},GEN=[.046,.068,.084,.096,.105,.112,.116,.117,.114,.104,.084,.064];
   for(let n=0;n<12;n++){const o=omurlar[16-n],g=GEN[n],y=o.dur.y,z=o.dur.z;
    for(const s of [-1,1]){
-    let n5,uc,w=1;
+    let n5,uc,w=1;const on=onceki[s];
     if(n<7){uc=V(.017*s,1.397-n*.025,.084);n5=V(g*.72*s,(y+uc.y)/2-.03,.07)}
-    else if(n<10){uc=V([.03,.048,.068][n-7]*s,[1.232,1.214,1.2][n-7],.079);n5=V(g*.78*s,uc.y-.007,.058);w=[.75,.6,.45][n-7]}
+    else if(n<10){ // 8-10: kıkırdak bir üstteki kaburganınkine katılır (kaburga kemeri)
+     const u=.9;uc=on.yol.getPointAt(u);w=on.w*u*u*(3-2*u);n5=V(g*.8*s,uc.y-.034,.062)}
     else{uc=V(g*(n===10?.95:.8)*s,y-.05,n===10?.012:-.018);n5=V(g*.86*s,y-.034,-.035);w=0}
     const yol=new T.CatmullRomCurve3([V(.012*s,y,z-.012),V(g*.66*s,y-.006,z-.038),V(g*s,y-.028,z+.018),n5,uc]);
-    const geo=new T.TubeGeometry(yol,28,.0048,6),pos=geo.attributes.position,uv=geo.attributes.uv,ilk=[],ag=[];
+    onceki[s]={yol,w};
+    const geo=new T.TubeGeometry(yol,28,.0048,8),pos=geo.attributes.position,uv=geo.attributes.uv,ilk=[],ag=[];
+    // yassı kesit: yüksekliği fazla, kalınlığı az; kıkırdak ucu biraz ince
+    const c=V(),r=V(),dv=V();
+    for(let k=0;k<pos.count;k++){const u=uv.getX(k);yol.getPointAt(u,c);dv.fromBufferAttribute(pos,k).sub(c);
+     r.set(c.x,0,c.z-.01).normalize();dv.addScaledVector(r,-.35*dv.dot(r));dv.y*=1.35;
+     if(n<10&&u>.8)dv.multiplyScalar(.85);c.add(dv);pos.setXYZ(k,c.x,c.y,c.z)}
+    geo.computeVertexNormals();
     for(let k=0;k<pos.count;k++){ilk.push(V().fromBufferAttribute(pos,k));const u=uv.getX(k);ag.push(w*u*u*(3-2*u))}
-    ekle(o,'Spine2','Neck',geo);kaburgalar.push({o,geo,ilk,w:ag})}}
+    ekle(o,'Spine2','Neck',geo);kaburgalar.push({o,geo,ilk,w:ag,kikirdak:n<10})}}
   guncelle();
  }
  return{ciz,guncelle};
