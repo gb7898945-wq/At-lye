@@ -66,7 +66,7 @@ Ana hedef görünüş değil, hareket gerçekçiliği.
 
 ## Sıradaki iş
 KARAR (2027-01-02, öğleden sonra): iskelet bekliyor, sıra KAS SİSTEMİ. Sıra ve araştırma: ARASTIRMA.md "K2 kas sistemi" (1'den başlandı).
-1. [x] Kas uçları yeni kemiklere oturtuldu 2. [x] Sarma yüzeyleri 3. [~] Eksik kaslar: a) [x] ön dişli, eşkenar, kürek kaldırıcı, manşet, büyük yuvarlak b) [~] parmak ve başparmak (zihgir) kasları (onay bekliyor) 4. [ ] Biçim 5. [ ] Kas-kas teması
+1. [x] Kas uçları yeni kemiklere oturtuldu 2. [x] Sarma yüzeyleri 3. [~] Eksik kaslar: a) [x] ön dişli, eşkenar, kürek kaldırıcı, manşet, büyük yuvarlak b) [x] parmak ve başparmak (zihgir) kasları 4. [~] Biçim: kiriş/karın ayrı, yassı kesit (onay bekliyor) 5. [ ] Kas-kas teması
 KARAR (2027-01-02): deri durdu. Önce iskelet yeniden yapılacak; sıra önerisi ARASTIRMA.md "İskelet yeniden inceleme" (ONAYLANDI).
 1. [x] El 2. [x] Ayak 3. [x] Omurga 4. [x] Kürek ve omuz 5. [x] Göğüs, kol, bacak
 6. [~] Yeniden inceleme, sırayla: a) [~] diz bükülünce diz kapağı boşta kalıyordu (düzeltildi, onay bekliyor)
@@ -83,7 +83,7 @@ Kullanıcı kararı: deriden (H3) önce iskelet görünümü ve sistemi. Ayrınt
 - H2 notu: ArmTwist/ForeArmTwist burulmanın yarısını taşır; H3'te deri ağırlıkları bunlara verilecek.
 - Fikir (konuşulmadı): yay, kadeh, at gibi Göktürk nesneleri.
 
-- [~] (2027-01-02) Açılış hızı: kemik ağı hesabı hızlandı; kaslar "Kasları ekle" ile gelir. Parmak/bilek kirişleri makara gibi döner, kaslar göğüs kafesine girmez (onay bekliyor).
+- [x] (2027-01-02) Açılış hızı: kemik ağı hesabı hızlandı; kaslar "Kasları ekle" ile gelir. Parmak/bilek kirişleri makara gibi döner, kaslar göğüs kafesine girmez (telefonda çalıştı).
 
 ## Bilinen eksikler
 - Kürek kayması ve dışa dönmesi yaklaşık değerlerle (gerçek telefonda onay bekliyor); göğüs kafesine temas hesabı yok.
