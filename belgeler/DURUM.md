@@ -83,6 +83,8 @@ Kullanıcı kararı: deriden (H3) önce iskelet görünümü ve sistemi. Ayrınt
 - H2 notu: ArmTwist/ForeArmTwist burulmanın yarısını taşır; H3'te deri ağırlıkları bunlara verilecek.
 - Fikir (konuşulmadı): yay, kadeh, at gibi Göktürk nesneleri.
 
+- [~] (2027-01-02) Açılış hızı: kemik ağı hesabı hızlandı; kaslar "Kasları ekle" ile gelir. Parmak/bilek kirişleri makara gibi döner, kaslar göğüs kafesine girmez (onay bekliyor).
+
 ## Bilinen eksikler
 - Kürek kayması ve dışa dönmesi yaklaşık değerlerle (gerçek telefonda onay bekliyor); göğüs kafesine temas hesabı yok.
 - Kaslar ana kemiklere bağlı: büyük bükümde ara omur ve kaburgalardan biraz ayrılabilir.
