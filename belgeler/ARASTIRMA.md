@@ -79,3 +79,30 @@ Yöntem
 - Karmaşık biçimler (leğen, kafatası, kemik uçları): mesafe alanı + yumuşak birleştirme + yürüyen küpler, açılışta bir kez. Telefonda süre ölçülecek.
 - Görünüm: fildişi renk, köşe renginde hafif leke ve girinti gölgesi, yumuşak ışık. Anlık SSAO telefonda pahalı.
 - Hız: kemik başına geometri birleştirme.
+
+## İskelet yeniden inceleme (2027-01-02)
+Karar: deri (H3) durdu; iskelet tamam sayılmıyor.
+
+Modelde görülen eksikler (koddan)
+- Omurga: her omur silindir + koni + çubuk. Eklem çıkıntıları, omurilik kanalı, diskler, atlas/eksen ayrımı yok.
+- Kürek: düz plaka. Ön yüz çukuru ve öne eğim yok. Harekette yukarı dönme ve az geriye eğilme var; dışa dönme ve göğüs üstünde öne/geri kayma yok.
+- Köprücük, kaburga: her yeri aynı kalınlıkta boru; kaburga kıkırdağı ayrı değil. Göğüs kemiği 3 kutu.
+- El: 8 bilek kemiği yok (tek oval); parmak kemikleri aynı kalıp.
+- Ayak: 7 tarak kemiği yok (topukta tek oval); 2-5. ayak parmaklarında 3 yerine 2 parmak kemiği; ayak kemerleri kurulmadı.
+- Üst kol başı çapı 38 mm (erkek ort. ~49).
+
+Ölçü ve biçim kaynakları
+- Omur boyutları (bel gövde eni ~50 mm; en uzun dikensi çıkıntı T6 ~48 mm, açı ~61°): https://ir.ymlib.yonsei.ac.kr/handle/22282913/115648
+- Omur C3-T12 ayrıntılı ölçü: https://pmc.ncbi.nlm.nih.gov/articles/PMC3476578
+- Kürek duruşu: öne eğim 10-20°, içe dönüş 30-40°: https://pubs.rsna.org/doi/pdf/10.1148/rg.240097?download=true
+- Kürek ön yüzü çukur, diken üstü/altı çukurlar: https://teachmeanatomy.info/upper-limb/bones/scapula/
+- Kol kalkarken kürek yukarı döner, geriye eğilir, dışa döner; köprücük yükselir, geri çekilir, döner: https://Www.physio-Pedia.com/Scapula
+- El ve ayak kemik listesi: https://www.statpearls.com/point-of-care/17785
+- El kemiği boyları: https://pmc.ncbi.nlm.nih.gov/articles/PMC10837299 (tablo henüz okunmadı)
+
+Önerilen sıra (onay bekliyor)
+1. El: 8 bilek kemiği, ayrı biçimli tarak ve parmak kemikleri
+2. Ayak: 7 tarak kemiği, kemerler, eksik parmak kemikleri
+3. Omurga: omur biçimleri, diskler, atlas/eksen
+4. Kürek + köprücük + üst kol başı, kayma hareketi
+5. Göğüs kafesi, sonra kol ve bacak gövde eğrileri
