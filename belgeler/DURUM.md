@@ -35,6 +35,8 @@ Ana hedef görünüş değil, hareket gerçekçiliği.
 - js/uclar.js: üst kol, ulna, radius, kaval, baldır kemiği ve diz kapağı (diz bükümünün yarısını izler)
 - js/gorunum.js: fildişi renk, girinti gölgesi, güneş ışığı, parça birleştirme
 - js/el.js: bilek, tarak ve parmak kemikleri
+- js/ayak.js: ayak bileği, tarak ve ayak parmağı kemikleri (2-5. parmakta orta+uç tek eklem)
+- js/omur.js: omur biçimleri (atlas, eksen dahil) ve diskler (omurga.js kullanır)
 - belgeler/: DURUM.md, YOL.md, ARASTIRMA.md
 
 ## iskelet.html kod haritası (aramak için)
@@ -64,7 +66,7 @@ Ana hedef görünüş değil, hareket gerçekçiliği.
 
 ## Sıradaki iş
 KARAR (2027-01-02): deri durdu. Önce iskelet yeniden yapılacak; sıra önerisi ARASTIRMA.md "İskelet yeniden inceleme" (ONAYLANDI).
-1. [~] El (onay bekliyor) 2. [ ] Ayak 3. [ ] Omurga 4. [ ] Kürek ve omuz 5. [ ] Göğüs, kol, bacak
+1. [x] El 2. [~] Ayak (onay bekliyor) 3. [~] Omurga (onay bekliyor) 4. [ ] Kürek ve omuz 5. [ ] Göğüs, kol, bacak
 6. [ ] Hepsi bitince yanlış ve eksiklere yeniden bakılacak.
 Not: elde tarak kemikleri kısa (~5 cm; gerçekte ~7 cm). Parmak eklemleri kayıtlı pozlar bozulmasın diye taşınmadı.
 Kullanıcı kararı: deriden (H3) önce iskelet görünümü ve sistemi. Ayrıntı: ARASTIRMA.md "İskelet".
