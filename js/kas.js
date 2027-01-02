@@ -40,6 +40,15 @@ Baldır|Ön kaval kası|.012|Ayağı yukarı çeker|Leg .109 .442 .01;Leg .112 .
 `.trim().split('\n').map(s=>{const [grup,ad,r,is,yol]=s.split('|');
  return{grup,ad,r:+r,is,yol:yol.split(';').map(n=>{const [k,...p]=n.split(' ');return[k,...p.map(Number)]})}});
 
+// Sarma yüzeyleri (sol ad; sağ aynalanır): eklemde kas yolu bu küre/silindirin içinden geçemez.
+// [taşıyan kemik, eklem kemiği, kayma, yarıçap, yarı boy (silindir; 0 = küre), {kas adı: 1 ön, -1 arka, 0 yansız}]
+const SARMA=[
+ ['UpLeg','Leg',[0,.012,-.006],.034,.065,{'Ön uyluk düz kası':1,'Dış geniş kas':1,'İç geniş kas':1,'Dış arka uyluk':-1,'İç arka uyluk':-1,'İkiz baldır dış':-1,'İkiz baldır iç':-1}],
+ ['Arm','ForeArm',[0,.004,0],.025,.045,{'Pazı (biceps)':1,'Pazı altı (brachialis)':1,'Kol-kirişkemiği kası':1,'Arka kol (triceps)':-1}],
+ ['Shoulder','Arm',[0,-.004,0],.033,0,{'Deltoid ön':0,'Deltoid yan':0,'Deltoid arka':0,'Pazı (biceps)':0}],
+ ['Hips','UpLeg',[0,0,0],.036,0,{'Büyük kalça kası':-1,'Bel-kalça bükücü (iliopsoas)':1,'Ön uyluk düz kası':1}]
+];
+
 const ORTAK=/^(Hips|Spine|Spine1|Spine2|Neck|Neck1|Head)$/;
 const COCUK={Spine:'Spine1',Spine1:'Spine2',Spine2:'Neck',Shoulder:'Arm',Arm:'ForeArm',ForeArm:'Hand',UpLeg:'Leg',Leg:'Foot'};
 
@@ -65,13 +74,19 @@ export function kasKur(T,sahne,B,K,kurekte){
    let eks=null,t=0;
    if(c){eks=K[c].p.clone().sub(K[ana].p);t=o.dot(eks)/eks.lengthSq()}
    // omzun arka noktaları kürek kemiğindedir
-   return{b:B[ana],kurek:ad==='Shoulder'&&z<-.03?y:null,o,c,eks,t,yer:new T.Vector3(),din:new T.Vector3()}});
+   // diz kapağına bağlanan uçlar kavalla tam değil, diz kapağıyla birlikte (yarım açı) döner
+   const kapak=ad==='Leg'&&h>.5&&z>.04?o.clone():null;
+   return{b:B[ana],kurek:ad==='Shoulder'&&z<-.03?y:null,kapak,o,c,eks,t,yer:new T.Vector3(),din:new T.Vector3()}});
   const mat=new T.MeshStandardMaterial({color:0x9c4a42,roughness:.8,transparent:true,opacity:.85});
   const n=(noktalar.length-1)*ADIM+1,geo=new T.BufferGeometry(),dizin=[];
   geo.setAttribute('position',new T.BufferAttribute(new Float32Array(n*HALKA*3),3));
   for(let i=0;i<n-1;i++)for(let j=0;j<HALKA;j++){const a=i*HALKA+j,b=i*HALKA+(j+1)%HALKA;dizin.push(a,b,a+HALKA,b,b+HALKA,a+HALKA)}
   geo.setIndex(dizin);const ag=new T.Mesh(geo,mat);ag.frustumCulled=false;grup.add(ag);
-  kaslar.push({...k,yan:y==='Left'?'Sol':'Sağ',noktalar,ag,mat,oran:1,ornek:Array.from({length:n},()=>({p:V(0,0,0),din:V(0,0,0),sinir:[]}))});
+  const sarma=[];
+  SARMA.forEach(([tasiyan,eklem,kay,r,boy,uye])=>{if(!(k.ad in uye))return;
+   const e=B[y+eklem],ust=tasiyan==='Hips'?B.Hips:B[y+tasiyan];
+   sarma.push({ust,e,kay:V(kay[0]*s,kay[1],kay[2]),r:r+k.r*.35,boy,yon:uye[k.ad],c:V(0,0,0),eks:V(1,0,0),on:V(0,0,1),dc:V(0,0,0)})});
+  kaslar.push({...k,sarma,yan:y==='Left'?'Sol':'Sağ',noktalar,ag,mat,oran:1,ornek:Array.from({length:n},()=>({p:V(0,0,0),din:V(0,0,0),sinir:[]}))});
  }
  // arayüz
  const kutu=document.createElement('div');kutu.style.cssText='padding:0 12px 16px';
@@ -88,13 +103,25 @@ export function kasKur(T,sahne,B,K,kurekte){
  function sinirHesapla(){for(const c of kapsuller){const o=dinKonum(c.b);c.da=o.clone().add(c.a);c.du=o.clone().add(c.uc?c.uc.position:c.u);c.wa=c.wa||V(0,0,0);c.wu=c.wu||V(0,0,0)}
   for(const k of kaslar){k.ornek.forEach((o,i)=>{const s=Math.min(k.noktalar.length-2,Math.floor(i/ADIM)),t=i/ADIM-s;
     o.din.lerpVectors(k.noktalar[s].din,k.noktalar[s+1].din,t);
-    o.sinir=kapsuller.map(c=>Math.min(uzaklik(o.din,c.da,c.du),c.r+k.r*.45))})}}
+    o.sinir=kapsuller.map(c=>Math.min(uzaklik(o.din,c.da,c.du),c.r+k.r*.45))});
+   // sarma yüzeyi sınırı: dinlenmedeki uzaklıktan fazlası istenmez (dinlenme biçimi değişmez)
+   for(const w of k.sarma){w.dc.copy(dinKonum(w.e)).add(w.kay);
+    w.sinir=k.ornek.map(o=>{ap.subVectors(o.din,w.dc);if(w.boy){if(Math.abs(ap.x)>w.boy)return 0;ap.x=0}return Math.min(ap.length(),w.r)})}}}
+ // eklemin güncel yeri: silindir ekseni ve kasın kalacağı yüz (eklem açısının yarısı kadar döner)
+ const yarim=new T.Quaternion(),uq=new T.Quaternion(),uv=V(0,0,0);
+ function sarmaKur(w){w.ust.getWorldQuaternion(uq);w.e.getWorldPosition(w.c);w.c.add(uv.copy(w.kay).applyQuaternion(uq));
+  yarim.identity().slerp(w.e.quaternion,.5);w.eks.set(1,0,0).applyQuaternion(uq);w.on.set(0,0,w.yon).applyQuaternion(yarim).applyQuaternion(uq)}
+ function sar(k,q,i){for(const w of k.sarma){const m=w.sinir[i];if(!m)continue;
+   ap.subVectors(q.p,w.c);let a=0;if(w.boy){a=ap.dot(w.eks);if(Math.abs(a)>w.boy)continue;ap.addScaledVector(w.eks,-a)}
+   const u=ap.length();if(u>=m-1e-5)continue;
+   if(w.yon){const f=ap.dot(w.on);if(f<0)ap.addScaledVector(w.on,-2*f);if(ap.lengthSq()<1e-8)ap.copy(w.on)}
+   q.p.copy(w.c).addScaledVector(w.eks,a).addScaledVector(ap.normalize(),m)}}
  function it(o){for(let i=0;i<kapsuller.length;i++){const c=kapsuller[i],m=o.sinir[i],u=uzaklik(o.p,c.wa,c.wu);
    if(u<m&&u>1e-5)o.p.sub(yakin).multiplyScalar(m/u).add(yakin)}}
  function ciz(k,karinI,sisme){const o=k.ornek,n=o.length;
   o.forEach((q,i)=>{const s=Math.min(k.noktalar.length-2,Math.floor(i/ADIM));q.p.lerpVectors(k.noktalar[s].yer,k.noktalar[s+1].yer,i/ADIM-s)});
-  for(let i=1;i<n-1;i++)it(o[i]);
-  for(let i=1;i<n-1;i++){o[i].p.lerp(ab.addVectors(o[i-1].p,o[i+1].p).multiplyScalar(.5),.5);it(o[i])}
+  for(let i=1;i<n-1;i++){it(o[i]);sar(k,o[i],i)}
+  for(let g=0;g<2;g++)for(let i=1;i<n-1;i++){o[i].p.lerp(ab.addVectors(o[i-1].p,o[i+1].p).multiplyScalar(.5),.5);it(o[i]);sar(k,o[i],i)}
   const dizi=k.ag.geometry.attributes.position.array;n1.set(1,0,0);let w=0;
   for(let i=0;i<n;i++){teget.subVectors(o[Math.min(n-1,i+1)].p,o[Math.max(0,i-1)].p).normalize();
    n1.addScaledVector(teget,-n1.dot(teget));if(n1.lengthSq()<1e-6)n1.set(0,0,1).addScaledVector(teget,-teget.z);n1.normalize();n2.crossVectors(teget,n1);
@@ -112,13 +139,18 @@ export function kasKur(T,sahne,B,K,kurekte){
   if(degisti){sahne.updateMatrixWorld();
   for(const k of kaslar){let boy=0,din=0,uzunI=0,enUzun=0;
    k.noktalar.forEach((n,i)=>{d.copy(n.o);if(n.c)d.addScaledVector(B[n.c].position.clone().sub(n.eks),n.t);
-    n.din.copy(dinKonum(n.b)).add(d);if(n.kurek&&kurekte)kurekte(n.kurek,d);n.yer.copy(d).applyMatrix4(n.b.matrixWorld);
+    n.din.copy(dinKonum(n.b)).add(d);if(n.kurek&&kurekte)kurekte(n.kurek,d);
+    if(n.kapak){const t=Math.min(1,2*Math.acos(Math.min(1,Math.abs(n.b.quaternion.w)))/2.36);
+     d.copy(n.kapak);d.z-=.019*t;d.applyQuaternion(yarim.identity().slerp(n.b.quaternion,.5)).add(n.b.position);
+     n.yer.copy(d).applyMatrix4(n.b.parent.matrixWorld)}
+    else n.yer.copy(d).applyMatrix4(n.b.matrixWorld);
     if(i){const p=k.noktalar[i-1],u=n.yer.distanceTo(p.yer);boy+=u;din+=n.din.distanceTo(p.din);if(u>enUzun){enUzun=u;uzunI=i-1}}});
    k.oran=boy/din;k.uzunI=uzunI}
   // kemik boyu değiştiyse dinlenme sınırları yenilenir (yuvarlama farkı sayılmaz)
   if(!(Math.abs(yeniBoy-boyIz)<1e-6)){boyIz=yeniBoy;sinirHesapla()}
   for(const c of kapsuller){c.wa.copy(c.a).applyMatrix4(c.b.matrixWorld);c.wu.copy(c.uc?c.uc.position:c.u).applyMatrix4(c.b.matrixWorld)}
   for(const k of kaslar){
+   for(const w of k.sarma)sarmaKur(w);
    const sisme=Math.min(1.35,Math.max(.75,1/Math.sqrt(k.oran))); // hacim korunur: kısalan kalınlaşır
    k.mat.color.copy(notr).lerp(k.oran<1?kisa:uzun,Math.min(1,Math.abs(k.oran-1)*6));
    k.mat.opacity=!secili||secili===k.ad?.85:.08;
