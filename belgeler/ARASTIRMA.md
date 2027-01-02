@@ -53,3 +53,29 @@ Seçim
 - Kemik adları ve ana eklemler korunur (kayıtlı pozlar, GLB). Ara omur ve kürek yardımcı düğüm olur, dönmeyi paylaşır.
 - Biçimler kendi kodumuzla (profil döndürme, kesit dizme).
 
+## Tüm iskelet: gerçekçi görünüm ve hareket (kapsamlı araştırma, 2027-01)
+Ölçüler (modelle karşılaştırma; boy 1.74 m)
+- Uyluk .43, kaval .415, ön kol .255 m: Drillis-Contini oranlarına uyuyor (oran sayıları aramada doğrulanamadı, bilinen ders kitabı değerleri). Üst kol .305, oran .324 verir.
+- Üst kol başı çapı erkek ort. ~49 mm (modelde 38): https://www.forbes5.pitt.edu/node/405
+- Uyluk başı ~42-46 mm, boyun-gövde açısı ~125, anteversiyon ~10:
+  https://pmc.ncbi.nlm.nih.gov/articles/PMC7118580/table/T1 ve https://pmc.ncbi.nlm.nih.gov/articles/PMC7000424/table/tbl1
+- Leğen girişi erkek: enine 135, ön-arka 125 mm: https://pmc.ncbi.nlm.nih.gov/articles/PMC5768563
+- Kürek boyu ~141, eni ~95 mm (modele uyuyor): https://pmc.ncbi.nlm.nih.gov/articles/PMC12478672
+- Kafatası (Türkiye, erkek): uzunluk ~182, elmacık genişliği ~133 mm: https://dergipark.org.tr/tr/download/article-file/4875598
+
+Hareket sınırları
+- Gövde (göğüs+bel): öne ~85, geriye ~40, yana ~45, dönme ~35: https://learnmuscles.com/blog/2026/02/17/motions-lumbar-spine/
+  Modelde üç omurga kemiği 30'ar: her yöne ~90. Geri, yan ve dönme fazla.
+- Boyun toplam: öne-arkaya ~120, yana ~80, dönme ~140 (iki yön toplamı); modelde tek yöne ~110 mümkün.
+  https://www.sciencedirect.com/topics/agricultural-and-biological-sciences/functional-spinal-unit
+- White-Panjabi tek tek omur değerleri güncel ölçümlerle (özellikle göğüste) uyuşmuyor: https://onlinelibrary.wiley.com/doi/full/10.1002/jsp2.70052
+
+Göktürk dönemi
+- Göktürklere özgü boy/kemik ölçüsü bulunamadı. Gömü buluntuları (atla gömme) var: https://journals.plos.org/plosone/article?id=10.1371%2Fjournal.pone.0274537
+- Atlı yaşam izleri (kalça çukurunun dikey ovalleşmesi, uyluk boynunda ek yüz, güçlü kas yapışma yerleri); Avar (7-8. yy) çalışması: https://czasopisma.uni.lodz.pl/ar/article/download/14148/14118/36138
+  Tek başına güvenilir değil: https://par.nsf.gov/servlets/purl/10543082
+
+Yöntem
+- Karmaşık biçimler (leğen, kafatası, kemik uçları): mesafe alanı + yumuşak birleştirme + yürüyen küpler, açılışta bir kez. Telefonda süre ölçülecek.
+- Görünüm: fildişi renk, köşe renginde hafif leke ve girinti gölgesi, yumuşak ışık. Anlık SSAO telefonda pahalı.
+- Hız: kemik başına geometri birleştirme.
