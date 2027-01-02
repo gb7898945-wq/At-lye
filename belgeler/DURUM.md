@@ -66,7 +66,7 @@ Ana hedef görünüş değil, hareket gerçekçiliği.
 
 ## Sıradaki iş
 KARAR (2027-01-02, öğleden sonra): iskelet bekliyor, sıra KAS SİSTEMİ. Sıra ve araştırma: ARASTIRMA.md "K2 kas sistemi" (1'den başlandı).
-1. [x] Kas uçları yeni kemiklere oturtuldu 2. [x] Sarma yüzeyleri 3. [~] Eksik kaslar: a) [x] ön dişli, eşkenar, kürek kaldırıcı, manşet, büyük yuvarlak b) [x] parmak ve başparmak (zihgir) kasları 4. [~] Biçim: kiriş/karın ayrı, yassı kesit (onay bekliyor) 5. [ ] Kas-kas teması
+1. [x] Kas uçları yeni kemiklere oturtuldu 2. [x] Sarma yüzeyleri 3. [~] Eksik kaslar: a) [x] ön dişli, eşkenar, kürek kaldırıcı, manşet, büyük yuvarlak b) [x] parmak ve başparmak (zihgir) kasları 4. [x] Biçim: kiriş/karın ayrı, yassı kesit 5. [~] Kas-kas teması (onay bekliyor)
 KARAR (2027-01-02): deri durdu. Önce iskelet yeniden yapılacak; sıra önerisi ARASTIRMA.md "İskelet yeniden inceleme" (ONAYLANDI).
 1. [x] El 2. [x] Ayak 3. [x] Omurga 4. [x] Kürek ve omuz 5. [x] Göğüs, kol, bacak
 6. [~] Yeniden inceleme, sırayla: a) [~] diz bükülünce diz kapağı boşta kalıyordu (düzeltildi, onay bekliyor)
@@ -88,7 +88,7 @@ Kullanıcı kararı: deriden (H3) önce iskelet görünümü ve sistemi. Ayrınt
 ## Bilinen eksikler
 - Kürek kayması ve dışa dönmesi yaklaşık değerlerle (gerçek telefonda onay bekliyor); göğüs kafesine temas hesabı yok.
 - Kaslar ana kemiklere bağlı: büyük bükümde ara omur ve kaburgalardan biraz ayrılabilir.
-- Kas-kas teması ve ezilme yok; kas-kemik ve çarpışma kaba kapsül hesabı (erken/geç durabilir, kaymaz).
+- Kas-kas teması yalnız yolu iter, kesit ezilmez; kas-kemik ve çarpışma kaba kapsül hesabı (erken/geç durabilir, kaymaz).
 - Kemik boyu ve Burulma modlarında çarpışma denetimi yok.
 - Zemin çarpışması yok. Leğen sürüklenince dönmez (çekmece veya halka ile döner).
 - Sabit noktalar kaydedilmez. Simetri açıkken hazır poz düzeltilirse diğer taraf aynalanır.
