@@ -80,6 +80,11 @@ export function kasKur(T,sahne,B,K,kurekte){
  // dinlenme duruşunda (dönmesiz) bir kemiğin dünya konumu, güncel kemik boylarıyla
  const dinKonum=b=>{const v=new T.Vector3();for(;b&&b.isBone;b=b.parent)v.add(b.position);return v};
  const ADIM=8, HALKA=8; // her parça için örnek sayısı, kesit köşe sayısı
+ // kas karnı: yolun hangi bölümü etli (gerisi kiriş) [baş, son]; yaklaşık
+ const KARIN=[[/parmağı|Başparmak uzun/,.12,.5],[/İkiz/,.02,.55],[/soleus|Ön kaval/,.05,.7],[/El |Pronator|pronator|Kol-kiriş/,.04,.58],
+  [/Pazı \(/,.14,.8],[/triceps/,.06,.72],[/arka uyluk/,.1,.72],[/Ön uyluk/,.08,.8],[/kabartısı|yaklaştırıcı|Terzi/,0,1]];
+ // yassı kaslar: en/kalınlık oranı (kesit alanı aynı kalır)
+ const YASSI=[[/Trapez|Geniş sırt|Göğüs|Karın|yan karın|Ön dişli|eşkenar/,2.4],[/Deltoid|Büyük kalça|Orta kalça|Diken altı|Kürek altı|Terzi/,1.7]];
  // İğ biçimi: 0..1 boyunca yarıçap oranı
  const profil=t=>Math.max(.12,Math.sin(Math.PI*t));
  // Çarpışma kapsülleri: [kemik, baş, uç, yarıçap] (kemiğin yerel uzayında)
@@ -101,16 +106,18 @@ export function kasKur(T,sahne,B,K,kurekte){
    // diz kapağına bağlanan uçlar kavalla tam değil, diz kapağıyla birlikte (yarım açı) döner
    const kapak=ad==='Leg'&&h>.5&&z>.04?o.clone():null;
    return{b:B[ana],makara:/^Hand/.test(ad),kurek:ad==='Shoulder'&&(kurekUcu||z<-.03)?y:null,kapak,o,c,eks,t,yer:new T.Vector3(),din:new T.Vector3()}});
-  const mat=new T.MeshStandardMaterial({color:0x9c4a42,roughness:.8,transparent:true,opacity:.85});
+  const mat=new T.MeshStandardMaterial({color:0x9c4a42,roughness:.8,transparent:true,opacity:.85,vertexColors:true});
   const n=(noktalar.length-1)*ADIM+1,geo=new T.BufferGeometry(),dizin=[];
   geo.setAttribute('position',new T.BufferAttribute(new Float32Array(n*HALKA*3),3));
   for(let i=0;i<n-1;i++)for(let j=0;j<HALKA;j++){const a=i*HALKA+j,b=i*HALKA+(j+1)%HALKA;dizin.push(a,b,a+HALKA,b,b+HALKA,a+HALKA)}
+  geo.setAttribute('color',new T.BufferAttribute(new Float32Array(n*HALKA*3),3));
+  const karin=(KARIN.find(x=>x[0].test(k.ad))||[0,.05,.92]).slice(1),yassi=(YASSI.find(x=>x[0].test(k.ad))||[0,1])[1];
   geo.setIndex(dizin);const ag=new T.Mesh(geo,mat);ag.frustumCulled=false;grup.add(ag);
   const sarma=[];
   SARMA.forEach(([tasiyan,eklem,kay,r,boy,uye])=>{if(!(k.ad in uye))return;
    const e=B[y+eklem],ust=tasiyan==='Hips'?B.Hips:B[y+tasiyan];
    sarma.push({ust,e,kay:V(kay[0]*s,kay[1],kay[2]),r:r+k.r*.35,boy,yon:uye[k.ad],c:V(0,0,0),eks:V(1,0,0),on:V(0,0,1),dc:V(0,0,0)})});
-  kaslar.push({...k,sarma,yan:y==='Left'?'Sol':'Sağ',noktalar,ag,mat,oran:1,ornek:Array.from({length:n},()=>({p:V(0,0,0),din:V(0,0,0),sinir:[]}))});
+  kaslar.push({...k,karin,yassi,sarma,yan:y==='Left'?'Sol':'Sağ',noktalar,ag,mat,oran:1,ornek:Array.from({length:n},()=>({p:V(0,0,0),din:V(0,0,0),sinir:[]}))});
  }
  // arayüz
  const kutu=document.createElement('div');kutu.style.cssText='padding:0 12px 16px';
@@ -148,16 +155,27 @@ export function kasKur(T,sahne,B,K,kurekte){
    if(u<o.kaf&&u>1e-5)o.p.applyMatrix4(kafes).sub(km).multiplyScalar(o.kaf/u).add(km).applyMatrix4(B.Spine2.matrixWorld)}
   for(let i=0;i<kapsuller.length;i++){const c=kapsuller[i],m=o.sinir[i],u=uzaklik(o.p,c.wa,c.wu);
    if(u<m&&u>1e-5)o.p.sub(yakin).multiplyScalar(m/u).add(yakin)}}
- function ciz(k,karinI,sisme){const o=k.ornek,n=o.length;
+ const dis=V(0,0,0),onceki=V(0,0,0);
+ // yassı kasın kalınlık yönü: en yakın kemikten dışarı
+ function disYon(p){let en=1e9;for(const c of kapsuller){const u=uzaklik(p,c.wa,c.wu)-c.r;if(u<en){en=u;dis.subVectors(p,yakin)}}return dis}
+ function ciz(k,sisme){const o=k.ornek,n=o.length;
   o.forEach((q,i)=>{const s=Math.min(k.noktalar.length-2,Math.floor(i/ADIM));q.p.lerpVectors(k.noktalar[s].yer,k.noktalar[s+1].yer,i/ADIM-s)});
   for(let i=1;i<n-1;i++){it(o[i]);sar(k,o[i],i)}
   for(let g=0;g<2;g++)for(let i=1;i<n-1;i++){o[i].p.lerp(ab.addVectors(o[i-1].p,o[i+1].p).multiplyScalar(.5),.5);it(o[i]);sar(k,o[i],i)}
-  const dizi=k.ag.geometry.attributes.position.array;n1.set(1,0,0);let w=0;
+  const dizi=k.ag.geometry.attributes.position.array,renk=k.ag.geometry.attributes.color.array;n1.set(1,0,0);let w=0,yol=0,top=0;
+  for(let i=1;i<n;i++)top+=o[i].p.distanceTo(o[i-1].p);
+  const[bas,son]=k.karin,en=Math.sqrt(k.yassi);
   for(let i=0;i<n;i++){teget.subVectors(o[Math.min(n-1,i+1)].p,o[Math.max(0,i-1)].p).normalize();
+   onceki.copy(n1);
+   if(k.yassi>1){disYon(o[i].p).normalize();if(i){if(dis.dot(onceki)<0)dis.negate();n1.lerp(dis,.5)}else n1.copy(dis)}
    n1.addScaledVector(teget,-n1.dot(teget));if(n1.lengthSq()<1e-6)n1.set(0,0,1).addScaledVector(teget,-teget.z);n1.normalize();n2.crossVectors(teget,n1);
-   const t=i/ADIM-karinI,r=i===0||i===n-1?0:t>=0&&t<=1?Math.max(k.r*.28,k.r*sisme*profil(t)):k.r*.28;
-   for(let j=0;j<HALKA;j++){const a=j/HALKA*Math.PI*2,x=Math.cos(a)*r,y=Math.sin(a)*r,p=o[i].p;
+   if(i)yol+=o[i].p.distanceTo(o[i-1].p);
+   const t=(yol/(top||1)-bas)/(son-bas),et=t>0&&t<1?Math.pow(Math.sin(Math.PI*t),.7):0,uc=i===0||i===n-1,
+    kiris=k.r*.22,r=uc?0:Math.max(kiris,k.r*sisme*et),y1=1+(en-1)*Math.min(1,et*2),beyaz=1-Math.min(1,et*3);
+   for(let j=0;j<HALKA;j++){const a=j/HALKA*Math.PI*2,x=Math.cos(a)*r/y1,y=Math.sin(a)*r*y1,p=o[i].p;
+    renk[w]=1+.9*beyaz;renk[w+1]=1+6*beyaz;renk[w+2]=1+6*beyaz;
     dizi[w++]=p.x+n1.x*x+n2.x*y;dizi[w++]=p.y+n1.y*x+n2.y*y;dizi[w++]=p.z+n1.z*x+n2.z*y}}
+  k.ag.geometry.attributes.color.needsUpdate=true;
   k.ag.geometry.attributes.position.needsUpdate=true;k.ag.geometry.computeVertexNormals()}
  let boyIz=NaN;
  function guncelle(){
@@ -187,7 +205,7 @@ export function kasKur(T,sahne,B,K,kurekte){
    const sisme=Math.min(1.35,Math.max(.75,1/Math.sqrt(k.oran))); // hacim korunur: kısalan kalınlaşır
    k.mat.color.copy(notr).lerp(k.oran<1?kisa:uzun,Math.min(1,Math.abs(k.oran-1)*6));
    k.mat.opacity=!secili||secili===k.ad?.85:.08;
-   ciz(k,k.uzunI,sisme)}}
+   ciz(k,sisme)}}
   if(performance.now()-son<250)return;son=performance.now();
   const yuzde=k=>k.yan+' '+k.ad+' %'+Math.round(Math.abs(k.oran-1)*100);
   if(secili){const k=KASLAR[sec.value];
