@@ -26,6 +26,8 @@ Ana hedef görünüş değil, hareket gerçekçiliği.
 - index.html: modelleme (son sohbetlerde test edilmedi)
 - sayfalar/iskelet.html: iskelet ve tüm poz araçları
 - js/kas.js: kas bağlantıları (başlangıç, ara nokta, bitiş)
+- js/alan.js: mesafe alanı araçları (kalca.js ve kafa.js kullanır)
+- js/kafa.js: kafatası, alt çene, dişler
 - js/kalca.js: leğen ve uyluk kemiği (mesafe alanı + yüzey ağı, açılışta bir kez üretilir)
 - js/omuz.js: kürek, köprücük, üst kol başı; kürek dönmesi yalnız görünüş ve kas ucu (pozları değiştirmez)
 - js/omurga.js: 24 omur, 12 çift kaburga, göğüs kemiği; kemik dönmesini eğri boyunca paylaşır (kaburga ucu göğüs kemiğini izler)
@@ -59,8 +61,8 @@ Ana hedef görünüş değil, hareket gerçekçiliği.
 ## Sıradaki iş
 Kullanıcı kararı: deriden (H3) önce iskelet görünümü ve sistemi. Ayrıntı: ARASTIRMA.md "İskelet".
 1. [x] İ1 Omurga ve göğüs: 24 omur, 12 çift kaburga.
-2. [~] İ2 Omuz kuşağı: ayrı kürek, kol 30 dereceyi geçince kendiliğinden döner. Sahte telefonda denendi, TELEFON SONUCU BEKLENİYOR.
-3. İ3 Kemik biçimleri, sırayla: a) [~] leğen + uyluk (sahte telefonda denendi, TELEFON SONUCU BEKLENİYOR), b) kafatası, c) diğer kemik uçları + diz kapağı
+2. [x] İ2 Omuz kuşağı: ayrı kürek, kol 30 dereceyi geçince kendiliğinden döner.
+3. İ3 Kemik biçimleri, sırayla: a) [x] leğen + uyluk, b) [~] kafatası (sahte telefonda denendi, TELEFON SONUCU BEKLENİYOR), c) diğer kemik uçları + diz kapağı
 4. İ4 Görünüm ve hız: fildişi renk, girinti gölgesi, ışık, geometri birleştirme
 4b. İ5 Gerçekçi hareket sınırları + hazır pozlar: ASKIDA (kullanıcı talimat verene kadar dokunulmaz)
 5. Sonra H3 deri bağlama; el pozları (zihgir, yay kabzası, kadeh) ve kamera kilidi ertelendi.
