@@ -66,7 +66,7 @@ Ana hedef görünüş değil, hareket gerçekçiliği.
 
 ## Sıradaki iş
 KARAR (2027-01-02): deri durdu. Önce iskelet yeniden yapılacak; sıra önerisi ARASTIRMA.md "İskelet yeniden inceleme" (ONAYLANDI).
-1. [x] El 2. [~] Ayak (onay bekliyor) 3. [x] Omurga 4. [x] Kürek ve omuz 5. [~] Göğüs, kol, bacak: a) [~] göğüs kafesi (onay bekliyor) b) [ ] kol ve bacak gövde eğrileri
+1. [x] El 2. [~] Ayak (onay bekliyor) 3. [x] Omurga 4. [x] Kürek ve omuz 5. [~] Göğüs, kol, bacak: a) [x] göğüs kafesi b) [~] kol ve bacak gövde eğrileri (onay bekliyor)
 6. [ ] Hepsi bitince yanlış ve eksiklere yeniden bakılacak.
 Not: elde tarak kemikleri kısa (~5 cm; gerçekte ~7 cm). Parmak eklemleri kayıtlı pozlar bozulmasın diye taşınmadı.
 Kullanıcı kararı: deriden (H3) önce iskelet görünümü ve sistemi. Ayrıntı: ARASTIRMA.md "İskelet".
