@@ -100,7 +100,7 @@ export function kasKur(T,sahne,B,K,kurekte){
    // omzun arka noktaları kürek kemiğindedir
    // diz kapağına bağlanan uçlar kavalla tam değil, diz kapağıyla birlikte (yarım açı) döner
    const kapak=ad==='Leg'&&h>.5&&z>.04?o.clone():null;
-   return{b:B[ana],kurek:ad==='Shoulder'&&(kurekUcu||z<-.03)?y:null,kapak,o,c,eks,t,yer:new T.Vector3(),din:new T.Vector3()}});
+   return{b:B[ana],makara:/^Hand/.test(ad),kurek:ad==='Shoulder'&&(kurekUcu||z<-.03)?y:null,kapak,o,c,eks,t,yer:new T.Vector3(),din:new T.Vector3()}});
   const mat=new T.MeshStandardMaterial({color:0x9c4a42,roughness:.8,transparent:true,opacity:.85});
   const n=(noktalar.length-1)*ADIM+1,geo=new T.BufferGeometry(),dizin=[];
   geo.setAttribute('position',new T.BufferAttribute(new Float32Array(n*HALKA*3),3));
@@ -124,9 +124,11 @@ export function kasKur(T,sahne,B,K,kurekte){
  const ab=V(0,0,0),ap=V(0,0,0),yakin=V(0,0,0),teget=V(0,0,0),n1=V(0,0,0),n2=V(0,0,0);
  function uzaklik(p,a,b){ab.subVectors(b,a);const t=T.MathUtils.clamp(ap.subVectors(p,a).dot(ab)/(ab.lengthSq()||1),0,1);yakin.copy(a).addScaledVector(ab,t);return p.distanceTo(yakin)}
  // dinlenme duruşunda her örneğin kapsüllere uzaklığı: kas bundan daha fazla yaklaştırılmaz
- function sinirHesapla(){for(const c of kapsuller){const o=dinKonum(c.b);c.da=o.clone().add(c.a);c.du=o.clone().add(c.uc?c.uc.position:c.u);c.wa=c.wa||V(0,0,0);c.wu=c.wu||V(0,0,0)}
+ function sinirHesapla(){const s2=dinKonum(B.Spine2);km.set(0,1.27,.005).sub(s2);
+  for(const c of kapsuller){const o=dinKonum(c.b);c.da=o.clone().add(c.a);c.du=o.clone().add(c.uc?c.uc.position:c.u);c.wa=c.wa||V(0,0,0);c.wu=c.wu||V(0,0,0)}
   for(const k of kaslar){k.ornek.forEach((o,i)=>{const s=Math.min(k.noktalar.length-2,Math.floor(i/ADIM)),t=i/ADIM-s;
     o.din.lerpVectors(k.noktalar[s].din,k.noktalar[s+1].din,t);
+    o.kaf=Math.min(1,kafesOran(ap.subVectors(o.din,s2)));
     o.sinir=kapsuller.map(c=>Math.min(uzaklik(o.din,c.da,c.du),c.r+k.r*.45))});
    // sarma yüzeyi sınırı: dinlenmedeki uzaklıktan fazlası istenmez (dinlenme biçimi değişmez)
    for(const w of k.sarma){w.dc.copy(dinKonum(w.e)).add(w.kay);
@@ -140,7 +142,11 @@ export function kasKur(T,sahne,B,K,kurekte){
    const u=ap.length();if(u>=m-1e-5)continue;
    if(w.yon){const f=ap.dot(w.on);if(f<0)ap.addScaledVector(w.on,-2*f);if(ap.lengthSq()<1e-8)ap.copy(w.on)}
    q.p.copy(w.c).addScaledVector(w.eks,a).addScaledVector(ap.normalize(),m)}}
- function it(o){for(let i=0;i<kapsuller.length;i++){const c=kapsuller[i],m=o.sinir[i],u=uzaklik(o.p,c.wa,c.wu);
+ const kafes=new T.Matrix4(),kp=V(0,0,0),km=V(0,0,0),KR=V(.13,.19,.095);
+ const kafesOran=p=>kp.copy(p).sub(km).divide(KR).length();
+ function it(o){if(o.kaf>.7){kp.copy(o.p).applyMatrix4(kafes);const u=kafesOran(kp);
+   if(u<o.kaf&&u>1e-5)o.p.applyMatrix4(kafes).sub(km).multiplyScalar(o.kaf/u).add(km).applyMatrix4(B.Spine2.matrixWorld)}
+  for(let i=0;i<kapsuller.length;i++){const c=kapsuller[i],m=o.sinir[i],u=uzaklik(o.p,c.wa,c.wu);
    if(u<m&&u>1e-5)o.p.sub(yakin).multiplyScalar(m/u).add(yakin)}}
  function ciz(k,karinI,sisme){const o=k.ornek,n=o.length;
   o.forEach((q,i)=>{const s=Math.min(k.noktalar.length-2,Math.floor(i/ADIM));q.p.lerpVectors(k.noktalar[s].yer,k.noktalar[s+1].yer,i/ADIM-s)});
@@ -167,12 +173,15 @@ export function kasKur(T,sahne,B,K,kurekte){
     if(n.kapak){const t=Math.min(1,2*Math.acos(Math.min(1,Math.abs(n.b.quaternion.w)))/2.36);
      d.copy(n.kapak);d.z-=.019*t;d.applyQuaternion(yarim.identity().slerp(n.b.quaternion,.5)).add(n.b.position);
      n.yer.copy(d).applyMatrix4(n.b.parent.matrixWorld)}
+    else if(n.makara){yarim.identity().slerp(n.b.quaternion,.5);
+     d.applyQuaternion(yarim).multiplyScalar(Math.min(1.6,1/Math.abs(yarim.w))).add(n.b.position);n.yer.copy(d).applyMatrix4(n.b.parent.matrixWorld)}
     else n.yer.copy(d).applyMatrix4(n.b.matrixWorld);
     if(i){const p=k.noktalar[i-1],u=n.yer.distanceTo(p.yer);boy+=u;din+=n.din.distanceTo(p.din);if(u>enUzun){enUzun=u;uzunI=i-1}}});
    k.oran=boy/din;k.uzunI=uzunI}
   // kemik boyu değiştiyse dinlenme sınırları yenilenir (yuvarlama farkı sayılmaz)
   if(!(Math.abs(yeniBoy-boyIz)<1e-6)){boyIz=yeniBoy;sinirHesapla()}
   for(const c of kapsuller){c.wa.copy(c.a).applyMatrix4(c.b.matrixWorld);c.wu.copy(c.uc?c.uc.position:c.u).applyMatrix4(c.b.matrixWorld)}
+  kafes.copy(B.Spine2.matrixWorld).invert();
   for(const k of kaslar){
    for(const w of k.sarma)sarmaKur(w);
    const sisme=Math.min(1.35,Math.max(.75,1/Math.sqrt(k.oran))); // hacim korunur: kısalan kalınlaşır
