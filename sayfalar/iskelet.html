@@ -40,6 +40,7 @@ import {omuzKur} from '../js/omuz.js?v=1';
 import {kalcaKur} from '../js/kalca.js?v=2';
 import {kafaKur} from '../js/kafa.js?v=1';
 import {uclarKur} from '../js/uclar.js?v=1';
+import {gorunumKur} from '../js/gorunum.js?v=1';
 const $=id=>document.getElementById(id), de=t=>$('durum').textContent=t;
 // ad, üst eklem, dinlenme konumu (metre), en fazla dönme (derece), kalınlık
 const E=[['Hips',null,[0,.98,0],180,.026],['Spine','Hips',[0,1.08,-.02],30,.024],['Spine1','Spine',[0,1.2,-.035],30,.022],['Spine2','Spine1',[0,1.32,-.035],30,.021],['Neck','Spine2',[0,1.47,-.02],35,.015],['Neck1','Neck',[0,1.525,-.01],30,.014],['Head','Neck1',[0,1.58,0],45,.013],['HeadTop','Head',[0,1.74,0],0,0]];
@@ -84,8 +85,9 @@ function kamYakin(oran,dx,dy){const o=kam.position.clone().sub(hedefN),u=o.lengt
 function kamBak(h,o){hedefN.copy(h);kam.position.copy(h).add(o);kam.up.set(0,1,0);kam.lookAt(h)}
 function V0(x,y,z){return new T.Vector3(x,y,z)}
 kamBak(V0(0,.9,0),V0(0,.2,3.4));
-sahne.add(new T.HemisphereLight(0xffffff,0x444444,2),B.Hips,new T.GridHelper(2,10,0x777777,0x555555));
+sahne.add(new T.HemisphereLight(0xfff6e8,0x4a3f35,1.6),B.Hips,new T.GridHelper(2,10,0x777777,0x555555));
 const mat=new T.MeshStandardMaterial({color:0xb4b2ac,roughness:1}),koyu=new T.MeshStandardMaterial({color:0x333333}),isaret=new T.MeshStandardMaterial({color:0x6f8794}),turuncu=new T.MeshStandardMaterial({color:0xff8a1e,emissive:0x5a2a00,roughness:.7});
+const gorunum=gorunumKur(T,sahne,mat);
 let parcalar=[],omurga,omuz,kalca,kafa,uclar;const donerler={};
 function parca(j,c,geo){const m=new T.Mesh(geo,mat);m.userData={j,c};B[j].add(m);parcalar.push(m);return m}
 const Y=new T.Vector3(0,1,0), V=(x,y,z)=>new T.Vector3(x,y,z);
@@ -122,6 +124,7 @@ function ciz(){for(const m of parcalar){m.removeFromParent();m.geometry.dispose(
  omuz.ciz();
  kalca.ciz();
  uclar.ciz(); // diz kapağı
+ parcalar=gorunum.uygula(parcalar,new Set(Object.values(donerler)));
  boya()}
 
 // Eklem kuralları (derece). Menteşe: tek eksen. Aralık: eksen eksen sınır.
