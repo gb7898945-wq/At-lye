@@ -1,6 +1,6 @@
 // Leğen ve uyluk kemiği: mesafe alanı (yumuşak birleşen biçimler) + yüzey ağı. Açılışta bir kez üretilir.
 // Ölçüler metre, erkek, boy 1.74. Hazır/lisanslı veri yok; biçimler elle yazıldı.
-import {alanAraclari} from './alan.js?v=1';
+import {alanAraclari} from './alan.js?v=2';
 export function kalcaKur(T,B,parca){
  const V=(x,y,z)=>new T.Vector3(x,y,z),{kure,cubuk,ucgen,kaynas,sira,birlesim,ag}=alanAraclari(T);
  // --- leğen (Hips kemiğine göre; sol yarı x>0, sağ yarı aynadır) ---

@@ -1,6 +1,6 @@
 // Kafatası, alt çene ve dişler. Ölçü (erkek): uzunluk ~18 cm, genişlik ~15 cm, elmacık ~13,5 cm.
 // Baş kemiğine göre, metre. Hazır/lisanslı veri yok; biçimler elle yazıldı.
-import {alanAraclari} from './alan.js?v=1';
+import {alanAraclari} from './alan.js?v=2';
 export function kafaKur(T,parca,koyu){
  const {kure,cubuk,ucgen,elips,kaynas,sira,birlesim,ag}=alanAraclari(T);
  const ayna=f=>p=>f([Math.abs(p[0]),p[1],p[2]]); // sol yarıyı sağa yansıtır
