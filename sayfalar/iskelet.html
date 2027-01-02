@@ -37,7 +37,8 @@ import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
 import {kasKur} from '../js/kas.js?v=3';
 import {omurgaKur} from '../js/omurga.js?v=1';
 import {omuzKur} from '../js/omuz.js?v=1';
-import {kalcaKur} from '../js/kalca.js?v=1';
+import {kalcaKur} from '../js/kalca.js?v=2';
+import {kafaKur} from '../js/kafa.js?v=1';
 const $=id=>document.getElementById(id), de=t=>$('durum').textContent=t;
 // ad, üst eklem, dinlenme konumu (metre), en fazla dönme (derece), kalınlık
 const E=[['Hips',null,[0,.98,0],180,.026],['Spine','Hips',[0,1.08,-.02],30,.024],['Spine1','Spine',[0,1.2,-.035],30,.022],['Spine2','Spine1',[0,1.32,-.035],30,.021],['Neck','Spine2',[0,1.47,-.02],35,.015],['Neck1','Neck',[0,1.525,-.01],30,.014],['Head','Neck1',[0,1.58,0],45,.013],['HeadTop','Head',[0,1.74,0],0,0]];
@@ -84,7 +85,7 @@ function V0(x,y,z){return new T.Vector3(x,y,z)}
 kamBak(V0(0,.9,0),V0(0,.2,3.4));
 sahne.add(new T.HemisphereLight(0xffffff,0x444444,2),B.Hips,new T.GridHelper(2,10,0x777777,0x555555));
 const mat=new T.MeshStandardMaterial({color:0xb4b2ac,roughness:1}),koyu=new T.MeshStandardMaterial({color:0x333333}),isaret=new T.MeshStandardMaterial({color:0x6f8794}),turuncu=new T.MeshStandardMaterial({color:0xff8a1e,emissive:0x5a2a00,roughness:.7});
-let parcalar=[],omurga,omuz,kalca;const donerler={};
+let parcalar=[],omurga,omuz,kalca,kafa;const donerler={};
 function parca(j,c,geo){const m=new T.Mesh(geo,mat);m.userData={j,c};B[j].add(m);parcalar.push(m);return m}
 const Y=new T.Vector3(0,1,0), V=(x,y,z)=>new T.Vector3(x,y,z);
 // Uçları genişleyen kemik gövdesi
@@ -92,7 +93,7 @@ function kemik(u,t){const q=[[0,0],[1.25,.02],[1.5,.07],[.75,.17],[.62,.45],[.66
  return new T.LatheGeometry(q.map(([r,h])=>new T.Vector2(r*t,h*u)),12)}
 const yay=(noktalar,k)=>new T.TubeGeometry(new T.CatmullRomCurve3(noktalar.map(p=>V(...p))),24,k,7);
 const oval=(r,x,y,z)=>new T.SphereGeometry(r,18,14).scale(x,y,z);
-omurga=omurgaKur(T,B,parca);omuz=omuzKur(T,B,parca);kalca=kalcaKur(T,B,parca);
+omurga=omurgaKur(T,B,parca);omuz=omuzKur(T,B,parca);kalca=kalcaKur(T,B,parca);kafa=kafaKur(T,parca,koyu);
 function ciz(){for(const m of parcalar){m.removeFromParent();m.geometry.dispose()}parcalar=[];
  for(const [ad] of E){const {ust,k}=K[ad];if(!ust)continue;const v=B[ad].position,u=v.length(),yon=v.clone().normalize(),
    don=new T.Quaternion().setFromUnitVectors(Y,yon),t=K[ust].k;
@@ -115,13 +116,7 @@ function ciz(){for(const m of parcalar){m.removeFromParent();m.geometry.dispose(
   for(const geo of [new T.TorusGeometry(.024,.004,6,20).rotateX(Math.PI/2),new T.BoxGeometry(.008,.014,.018).translate(0,0,.032)]){
    const m=new T.Mesh(geo,isaret);m.quaternion.copy(don);m.userData={j:t.ana,c:t.uc};t.b.add(m);parcalar.push(m)}}
  burul();
- // kafatası, çene, göz çukurları
- const bas=(g,x,y,z,m)=>{const p=parca('Head','HeadTop',g);p.position.set(x,y,z);if(m)p.material=m;return p};
- bas(oval(.085,.88,.95,1.08),0,.095,-.002);bas(oval(.048,1,.9,.8),0,.048,.048);
- for(const x of [-.029,.029])bas(oval(.019,1,.85,.5),x,.075,.084,koyu);
- bas(oval(.009,.8,1.3,.6),0,.048,.09,koyu);
- bas(yay([[-.058,.062,.002],[-.046,.012,.022],[-.024,-.002,.072],[0,-.006,.084],[.024,-.002,.072],[.046,.012,.022],[.058,.062,.002]],.008),0,0,0);
- for(let i=-5;i<=5;i++)bas(new T.BoxGeometry(.006,.012,.005),i*.0066,.02,.082-i*i*.0009);
+ kafa.ciz(); // kafatası, çene, dişler
  omurga.ciz(); // omurlar, kaburgalar, göğüs kemiği
  omuz.ciz();
  kalca.ciz();
