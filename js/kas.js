@@ -48,6 +48,18 @@ Omuz|Diken altı kas|.015|Kolu dışa döndürür|Scapula .09 1.375 -.108;Scapul
 Omuz|Küçük yuvarlak kas|.007|Kolu dışa döndürür|Scapula .118 1.348 -.082;Scapula .156 1.385 -.062;Arm .197 1.402 -.04
 Omuz|Büyük yuvarlak kas|.012|Kolu geriye ve içe çeker|Scapula .098 1.292 -.094;Scapula .15 1.345 -.055;Arm .186 1.36 -.012
 Omuz|Kürek altı kası|.013|Kolu içe döndürür|Scapula .085 1.365 -.09;Scapula .14 1.385 -.048;Arm .174 1.408 -.006
+El|İşaret parmağı bükücü|.008|İşaret parmağını büker|Arm .215 1.135 -.02;ForeArm .246 1 0.008;Hand .27 .87 0.009;HandIndex1 0.287 0.79 0.028;HandIndex2 0.291 0.758 0.03;HandIndex3 0.294 0.736 0.031
+El|İşaret parmağı açıcı|.007|İşaret parmağını açar|Arm .255 1.14 -.028;ForeArm .262 1 -0.007;Hand .292 .875 0.009;HandIndex1 0.303 0.79 0.028;HandIndex2 0.307 0.758 0.03;HandIndex3 0.31 0.736 0.031
+El|Orta parmağı bükücü|.008|Orta parmağını büker|Arm .215 1.135 -.02;ForeArm .246 1 0.002;Hand .27 .87 0.003;HandMiddle1 0.287 0.785 0.009;HandMiddle2 0.291 0.751 0.009;HandMiddle3 0.294 0.727 0.009
+El|Orta parmağı açıcı|.007|Orta parmağını açar|Arm .255 1.14 -.028;ForeArm .262 1 -0.013;Hand .292 .875 0.003;HandMiddle1 0.303 0.785 0.009;HandMiddle2 0.307 0.751 0.009;HandMiddle3 0.31 0.727 0.009
+El|Yüzük parmağı bükücü|.008|Yüzük parmağını büker|Arm .215 1.135 -.02;ForeArm .246 1 -0.003;Hand .27 .87 -0.004;HandRing1 0.287 0.787 -0.011;HandRing2 0.291 0.754 -0.012;HandRing3 0.294 0.732 -0.013
+El|Yüzük parmağı açıcı|.007|Yüzük parmağını açar|Arm .255 1.14 -.028;ForeArm .262 1 -0.018;Hand .292 .875 -0.004;HandRing1 0.303 0.787 -0.011;HandRing2 0.307 0.754 -0.012;HandRing3 0.31 0.732 -0.013
+El|Serçe parmağı bükücü|.008|Serçe parmağını büker|Arm .215 1.135 -.02;ForeArm .246 1 -0.009;Hand .27 .87 -0.01;HandPinky1 0.287 0.793 -0.03;HandPinky2 0.291 0.768 -0.032;HandPinky3 0.294 0.75 -0.034
+El|Serçe parmağı açıcı|.007|Serçe parmağını açar|Arm .255 1.14 -.028;ForeArm .262 1 -0.024;Hand .292 .875 -0.01;HandPinky1 0.303 0.793 -0.03;HandPinky2 0.307 0.768 -0.032;HandPinky3 0.31 0.75 -0.034
+El|Başparmak uzun bükücü|.008|Başparmağı büker (zihgir çekişi)|ForeArm .245 1.05 -.008;Hand .268 .872 .012;HandThumb1 0.267 0.837 0.036;HandThumb2 0.265 0.806 0.051;HandThumb3 0.264 0.78 0.059
+El|Başparmak uzun açıcı|.006|Başparmağı açar (bırakış)|ForeArm .255 1.01 -.028;Hand .292 .875 .01;HandThumb1 0.281 0.837 0.036;HandThumb2 0.279 0.806 0.051;HandThumb3 0.278 0.78 0.059
+El|Başparmak kabartısı|.009|Başparmağı avuca karşı getirir|Hand .272 .862 .012;HandThumb1 .267 .836 .036;HandThumb2 .265 .815 .049
+El|Başparmak yaklaştırıcı|.007|Başparmağı işaret parmağına bastırır (zihgir kilidi)|Hand .286 .828 .01;HandThumb2 .267 .813 .048
 `.trim().split('\n').map(s=>{const [grup,ad,r,is,yol]=s.split('|');
  return{grup,ad,r:+r,is,yol:yol.split(';').map(n=>{const [k,...p]=n.split(' ');return[k,...p.map(Number)]})}});
 
