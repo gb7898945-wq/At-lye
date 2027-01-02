@@ -34,11 +34,11 @@ button.secili{background:#c8c8cc;color:#3a3a3c}
 <script type="module">
 import * as T from 'three';
 import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
-import {kasKur} from '../js/kas.js?v=7';
+import {kasKur} from '../js/kas.js?v=8';
 import {omurgaKur} from '../js/omurga.js?v=3';
 import {omuzKur} from '../js/omuz.js?v=2';
-import {kalcaKur} from '../js/kalca.js?v=3';
-import {kafaKur} from '../js/kafa.js?v=1';
+import {kalcaKur} from '../js/kalca.js?v=4';
+import {kafaKur} from '../js/kafa.js?v=2';
 import {uclarKur} from '../js/uclar.js?v=3';
 import {gorunumKur} from '../js/gorunum.js?v=1';
 import {elKur} from '../js/el.js?v=1';
@@ -501,6 +501,9 @@ pozListe();
 const boyut=()=>{const w=alan.clientWidth,h=alan.clientHeight;r.setSize(w,h);kam.aspect=w/h;kam.updateProjectionMatrix()};
 addEventListener('resize',boyut);boyut();
 ciz();try{const s=localStorage.getItem('bilge-iskelet3');if(s)yukle(s)}catch(e){}
-const kas=kasKur(T,sahne,B,K,omuz.kaydir);
+// kaslar açılışta kurulmaz; düğmeye basınca eklenir
+let kas={guncelle(){}};
+const kasEkle=document.createElement('button');kasEkle.textContent='Kasları ekle';kasEkle.style.margin='0 12px 16px';
+kasEkle.onclick=()=>{kas=kasKur(T,sahne,B,K,omuz.kaydir);kasEkle.remove()};document.body.append(kasEkle);
 de('Hazır');r.setAnimationLoop(()=>{burul();omurga.guncelle();omuz.guncelle();halkaGuncelle();kas.guncelle();r.render(sahne,kam)});
 </script></body></html>
