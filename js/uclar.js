@@ -41,9 +41,13 @@ export function uclarKur(T,B,parca){
   for(const y of ['Left','Right']){
    let g=grup[y];
    if(!g){g=grup[y]=new T.Group();B[y+'UpLeg'].add(g);
-    g.updateMatrixWorld=function(f){this.quaternion.identity().slerp(B[y+'Leg'].quaternion,.5);T.Group.prototype.updateMatrixWorld.call(this,f)}}
+    g.updateMatrixWorld=function(f){this.quaternion.identity().slerp(B[y+'Leg'].quaternion,.5);
+     // bükümde diz kapağı uyluk yumrularının arasına oturur
+     const t=Math.min(1,2*Math.acos(Math.min(1,Math.abs(B[y+'Leg'].quaternion.w)))/2.36);
+     if(this.kapak)this.kapak.position.z=.037-.019*t;
+     T.Group.prototype.updateMatrixWorld.call(this,f)}}
    g.position.copy(B[y+'Leg'].position);
-   const m=parca(y+'Leg',y+'Foot',kapakGeo.clone());m.position.set(0,.004,.037);g.add(m)}
+   const m=parca(y+'Leg',y+'Foot',kapakGeo.clone());m.position.set(0,.004,.037);g.add(m);g.kapak=m}
  }
  return{kemikUc,ciz};
 }
