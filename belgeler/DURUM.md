@@ -66,7 +66,7 @@ Ana hedef görünüş değil, hareket gerçekçiliği.
 
 ## Sıradaki iş
 KARAR (2027-01-02): deri durdu. Önce iskelet yeniden yapılacak; sıra önerisi ARASTIRMA.md "İskelet yeniden inceleme" (ONAYLANDI).
-1. [x] El 2. [~] Ayak (onay bekliyor) 3. [x] Omurga 4. [~] Kürek ve omuz (onay bekliyor) 5. [ ] Göğüs, kol, bacak
+1. [x] El 2. [~] Ayak (onay bekliyor) 3. [x] Omurga 4. [x] Kürek ve omuz 5. [~] Göğüs, kol, bacak: a) [~] göğüs kafesi (onay bekliyor) b) [ ] kol ve bacak gövde eğrileri
 6. [ ] Hepsi bitince yanlış ve eksiklere yeniden bakılacak.
 Not: elde tarak kemikleri kısa (~5 cm; gerçekte ~7 cm). Parmak eklemleri kayıtlı pozlar bozulmasın diye taşınmadı.
 Kullanıcı kararı: deriden (H3) önce iskelet görünümü ve sistemi. Ayrıntı: ARASTIRMA.md "İskelet".
@@ -83,7 +83,6 @@ Kullanıcı kararı: deriden (H3) önce iskelet görünümü ve sistemi. Ayrınt
 ## Bilinen eksikler
 - Kürek kayması ve dışa dönmesi yaklaşık değerlerle (gerçek telefonda onay bekliyor); göğüs kafesine temas hesabı yok.
 - Kaslar ana kemiklere bağlı: büyük bükümde ara omur ve kaburgalardan biraz ayrılabilir.
-- 8-10. kaburgaların ön ucunda kıkırdak kemeri yok (İ3).
 - Kas-kas teması ve ezilme yok; kas-kemik ve çarpışma kaba kapsül hesabı (erken/geç durabilir, kaymaz).
 - Kemik boyu ve Burulma modlarında çarpışma denetimi yok.
 - Zemin çarpışması yok. Leğen sürüklenince dönmez (çekmece veya halka ile döner).
