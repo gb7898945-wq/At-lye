@@ -37,6 +37,17 @@ Baldır|İkiz baldır dış|.019|Topuğu kaldırır, dizi büker|UpLeg .12 .52 -
 Baldır|İkiz baldır iç|.02|Topuğu kaldırır, dizi büker|UpLeg .07 .52 -.032;Leg .07 .37 -.062;Leg .094 .2 -.045;Foot .095 .055 -.07
 Baldır|Derin baldır (soleus)|.018|Topuğu kaldırır|Leg .095 .431 -.02;Leg .095 .28 -.05;Foot .095 .055 -.07
 Baldır|Ön kaval kası|.012|Ayağı yukarı çeker|Leg .109 .442 .01;Leg .112 .26 .026;Leg .085 .12 .016;Foot .072 .04 .06
+Kürek|Ön dişli kas (üst)|.009|Küreği öne çeker, göğse bastırır|Spine2 .1 1.375 .02;Spine2 .118 1.38 -.045;Scapula .076 1.41 -.09
+Kürek|Ön dişli kas (orta)|.01|Küreği öne çeker (yayı iten kol)|Spine2 .12 1.305 .02;Spine2 .128 1.325 -.045;Scapula .08 1.36 -.092
+Kürek|Ön dişli kas (alt)|.01|Küreği yukarı döndürür|Spine1 .118 1.235 .02;Spine2 .128 1.26 -.045;Scapula .095 1.3 -.084
+Kürek|Küçük eşkenar kas|.007|Küreği omurgaya çeker|Neck .006 1.472 -.072;Scapula .07 1.42 -.097
+Kürek|Büyük eşkenar kas|.01|Küreği omurgaya çeker (yay germe)|Spine2 .006 1.405 -.088;Scapula .078 1.335 -.096
+Kürek|Kürek kaldırıcı|.007|Küreği yukarı çeker|Neck1 .022 1.545 -.02;Neck .045 1.49 -.06;Scapula .072 1.44 -.088
+Omuz|Diken üstü kas|.01|Kolu yana kaldırmayı başlatır|Scapula .088 1.432 -.094;Scapula .15 1.458 -.045;Arm .196 1.445 -.022
+Omuz|Diken altı kas|.015|Kolu dışa döndürür|Scapula .09 1.375 -.108;Scapula .14 1.395 -.07;Arm .199 1.42 -.042
+Omuz|Küçük yuvarlak kas|.007|Kolu dışa döndürür|Scapula .118 1.348 -.082;Scapula .156 1.385 -.062;Arm .197 1.402 -.04
+Omuz|Büyük yuvarlak kas|.012|Kolu geriye ve içe çeker|Scapula .098 1.292 -.094;Scapula .15 1.345 -.055;Arm .186 1.36 -.012
+Omuz|Kürek altı kası|.013|Kolu içe döndürür|Scapula .085 1.365 -.09;Scapula .14 1.385 -.048;Arm .174 1.408 -.006
 `.trim().split('\n').map(s=>{const [grup,ad,r,is,yol]=s.split('|');
  return{grup,ad,r:+r,is,yol:yol.split(';').map(n=>{const [k,...p]=n.split(' ');return[k,...p.map(Number)]})}});
 
@@ -45,7 +56,7 @@ Baldır|Ön kaval kası|.012|Ayağı yukarı çeker|Leg .109 .442 .01;Leg .112 .
 const SARMA=[
  ['UpLeg','Leg',[0,.012,-.006],.034,.065,{'Ön uyluk düz kası':1,'Dış geniş kas':1,'İç geniş kas':1,'Dış arka uyluk':-1,'İç arka uyluk':-1,'İkiz baldır dış':-1,'İkiz baldır iç':-1}],
  ['Arm','ForeArm',[0,.004,0],.025,.045,{'Pazı (biceps)':1,'Pazı altı (brachialis)':1,'Kol-kirişkemiği kası':1,'Arka kol (triceps)':-1}],
- ['Shoulder','Arm',[0,-.004,0],.033,0,{'Deltoid ön':0,'Deltoid yan':0,'Deltoid arka':0,'Pazı (biceps)':0}],
+ ['Shoulder','Arm',[0,-.004,0],.033,0,{'Deltoid ön':0,'Deltoid yan':0,'Deltoid arka':0,'Pazı (biceps)':0,'Diken üstü kas':0,'Diken altı kas':0,'Küçük yuvarlak kas':0,'Kürek altı kası':0}],
  ['Hips','UpLeg',[0,0,0],.036,0,{'Büyük kalça kası':-1,'Bel-kalça bükücü (iliopsoas)':1,'Ön uyluk düz kası':1}]
 ];
 
@@ -67,6 +78,7 @@ export function kasKur(T,sahne,B,K,kurekte){
  const grup=new T.Group();sahne.add(grup);
  for(const k of KASLAR)for(const [y,s] of [['Left',1],['Right',-1]]){
   const noktalar=k.yol.map(([ad,x,h,z])=>{
+   const kurekUcu=ad==='Scapula';if(kurekUcu)ad='Shoulder'; // Scapula: her zaman kürekle döner
    const ana=ORTAK.test(ad)?ad:y+ad, w=new T.Vector3(x*s,h,z);
    // burulma kemiğinin dinlenme yeri üst kemikten hesaplanır
    const temel=ad==='ForeArmTwist'?K[y+'ForeArm'].p.clone().lerp(K[y+'Hand'].p,.7):K[ana].p;
@@ -76,7 +88,7 @@ export function kasKur(T,sahne,B,K,kurekte){
    // omzun arka noktaları kürek kemiğindedir
    // diz kapağına bağlanan uçlar kavalla tam değil, diz kapağıyla birlikte (yarım açı) döner
    const kapak=ad==='Leg'&&h>.5&&z>.04?o.clone():null;
-   return{b:B[ana],kurek:ad==='Shoulder'&&z<-.03?y:null,kapak,o,c,eks,t,yer:new T.Vector3(),din:new T.Vector3()}});
+   return{b:B[ana],kurek:ad==='Shoulder'&&(kurekUcu||z<-.03)?y:null,kapak,o,c,eks,t,yer:new T.Vector3(),din:new T.Vector3()}});
   const mat=new T.MeshStandardMaterial({color:0x9c4a42,roughness:.8,transparent:true,opacity:.85});
   const n=(noktalar.length-1)*ADIM+1,geo=new T.BufferGeometry(),dizin=[];
   geo.setAttribute('position',new T.BufferAttribute(new Float32Array(n*HALKA*3),3));
